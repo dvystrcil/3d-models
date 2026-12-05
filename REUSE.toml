@@ -1,0 +1,9 @@
+# Licensing of every file (https://reuse.software/spec-3.3/). The LAST matching [[annotations]] wins.
+# Tools, tests, records and docs are MIT. Each model added under models/<name>/ gets its own annotation below,
+# carrying the licence its Printables page states (records/published.csv). Never relicense a shared model.
+version = 1
+
+[[annotations]]
+path = "**"
+SPDX-FileCopyrightText = "2026 dvystrcil"
+SPDX-License-Identifier = "MIT"

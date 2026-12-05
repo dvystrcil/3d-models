@@ -1,0 +1,6 @@
+__pycache__/
+*.FCBak
+*.blend1
+# generated output: build it, publish it as a release asset, never commit it
+*.stl
+*.gcode
