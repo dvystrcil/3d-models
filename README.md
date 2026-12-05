@@ -12,7 +12,8 @@ repo instead, like [picture-frame-stand](https://github.com/dvystrcil/picture-fr
 | [`records/published.csv`](records/published.csv) | Every model I've published on [Printables](https://www.printables.com/@DanVystrcil_1418479/models): own or remix, its parents, and the licence the page states. **This is the final word on origin**, and it overrides any guess the inventory makes. |
 | [`records/downloads.csv`](records/downloads.csv) | Other people's models I've downloaded: site, ID, URL, designer, licence. **Only the record**: their files are never committed here. |
 | [`tools/inventory_3d.py`](tools/inventory_3d.py) | A read-only inventory of a model folder. It guesses origin from the evidence the files carry. |
-| [`tests/`](tests/) | Fixture tests for the inventory. |
+| [`tools/contact_sheet.py`](tools/contact_sheet.py) | A numbered thumbnail page of one origin class from `inventory.csv` (default `unknown`), so the owner can pick out their own models at a glance. It uses the slicer's plate render inside a 3MF first, then an [f3d](https://f3d.app) render of the largest STL/STEP, then a photo. |
+| [`tests/`](tests/) | Fixture tests for both tools. |
 | `models/` | (Not yet.) My own sources, one folder per model, each with its own `LICENSE`. |
 
 ## Licences
@@ -36,7 +37,13 @@ python3 tools/inventory_3d.py ~/Documents/"3D Files" --out /tmp/inventory   # wr
 python3 -m unittest discover -s tests
 ```
 
-It never writes inside the folder it scans. Its origin column is a **guess**:
+Then, to pick out your own models from the unknowns:
+
+```sh
+python3 tools/contact_sheet.py ~/Documents/"3D Files" --inventory /tmp/inventory/inventory.csv --out /tmp/unknowns
+```
+
+Neither tool writes inside the folder it scans. The inventory's origin column is a **guess**:
 
 | Guess | Evidence |
 |---|---|
