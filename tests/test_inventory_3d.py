@@ -40,6 +40,10 @@ class InventoryTest(unittest.TestCase):
         (root / "Tools/clip/clip.blend").write_text("x")
         (root / "Tools/mystery").mkdir()
         (root / "Tools/mystery/thing.stl").write_text("solid")
+        # a download inside a category: both the category row and its child row see it
+        hook = root / "Tools/Hook - 1234567"
+        (hook / "files").mkdir(parents=True)
+        (hook / "README.txt").write_text("Hook by someone on Thingiverse: https://www.thingiverse.com/thing:1234567")
         (root / "heater/heater.FCBak").write_text("skip me")
         cls.out = Path(cls.tmp.name, "out")
         cls.proc = subprocess.run([sys.executable, "-I", str(SCRIPT), str(root), "--out", str(cls.out)],
@@ -83,7 +87,7 @@ class InventoryTest(unittest.TestCase):
     def test_downloads_record(self):
         """downloads.csv: one row per download marker, with site, id, url, designer, licence, and where it sits."""
         rows = list(csv.DictReader(open(self.out / "downloads.csv")))
-        self.assertEqual(len(rows), 1, rows)
+        self.assertEqual([r["path"] for r in rows], ["Ball Vise Remix - 4649230", "Tools/Hook - 1234567"])
         r = rows[0]
         self.assertEqual((r["site"], r["id"], r["designer"]), ("Thingiverse", "4649230", "ihsjepsen"))
         self.assertEqual(r["url"], "https://www.thingiverse.com/thing:4649230")
