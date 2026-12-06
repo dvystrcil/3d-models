@@ -1,0 +1,37 @@
+# The inventory's fixture tests (tests/, stdlib only) on every pull request and
+# every push to main.
+#
+# It runs on a self-hosted runner set aside for this repository
+# (argocd-projects arc/arc-runner-3d-models.yaml), with the runner image's
+# python3. Nothing here needs a secret, Docker, a package install or write
+# access, and nothing may: fork pull requests run here only after a maintainer
+# approves them.
+name: test
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: test-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: 3d-models-runner
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Versions
+        run: python3 --version
+      # A crashed or empty run must not pass: require "Ran N" with N >= 1, then OK.
+      - name: python3 -m unittest
+        run: |
+          python3 -I -m unittest discover -s tests -v 2>&1 | tee unittest.out
+          grep -qE '^Ran [1-9]' unittest.out && grep -qx OK unittest.out
