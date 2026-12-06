@@ -1,0 +1,16 @@
+printables_title,gallery_name,sources,status,note
+Elegoo Spool Center Holder,elegoo-spool-center-holder,Organizers/ultralight-elegoo-spool-drawer-organizer-38-filament-model_files/cup-Cup.stl,ready,
+Funnel for Polymaker Polydryer Desiccant dryer,polydryer-funnel,dryer-funnel-Dryer-standard.001.stl,ready,
+Cap wrench for Nozzle torque wrench,nozzle-torque-wrench-cap-wrench,Printer/nozzle-torque-wrench-model_files/cap-wrench-v1.1.stl,ready,v1.1 (2024-12-22) is the newer of the two exports
+"Magnetic Poster Hangers, 6mmx3mm magnets version",magnetic-poster-hangers-6x3,Poster Corners/poster-magnet-corner-base-6x3mm.stl;Poster Corners/poster-magnet-corner-cap-6x3mm.stl;Poster Corners/poster-magnet-edge-base-6x3mm.stl;Poster Corners/poster-magnet-edge-cap-6x3mm.stl,ready,
+Purge Bin for Neptune 4,neptune-4-purge-bin,Printer/Purge Bin/Purge Bin v5.step,ready,v5 is the newest STEP (Fusion)
+Inner Tree Light,inner-tree-light,Cone.stl,ready,
+Neptune 4 Pro Improved Tensioner,neptune-4-pro-improved-tensioner,blend:Printer/n4pro-tensioner-test.blend#n4pro tensioner quick patch.001,ready,no STL export beside the .blend: the modifier-applied mesh of its one visible object
+Recessed Crawl Space Vent Plugs,crawl-space-vent-plugs,Home Vent Cover/home-vent-cover-vent-cover.001.stl,ready,
+Laptop Lap Table Ledge,laptop-lap-table-ledge,laptop table tab/laptop table legde.stl,ready,
+Door Stopper Medallion,door-stopper-medallion,Door Stopper Medalion/medaliion-medalion.stl,ready,
+Battletech Bookmark,battletech-bookmark,Bookmarks/Battletech/battletech bookmark.stl,ready,the Shrapnel chevron is Catalyst Game Labs' trademark: never commercial
+PTFE to USB Clips,ptfe-to-usb-clips,Printer/bowden clips/bowden clips 4mm-usb.stl;Printer/bowden clips/bowden clips 6mm-usb.stl,hold,which exports were published is unconfirmed (folder match was a date guess)
+Z Endstop for Elegoo Neptune 4 and 4 Pro,z-endstop-neptune-4,,hold,20 STLs with several cover/base versions: which set is the published one?
+Purge Basket,purge-basket-and-bucket,,hold,poop-bucket.blend holds one 1-face object: the bucket shape is not in it
+Neptune 4 Purge Bucket (Shorter),purge-basket-and-bucket,,hold,see Purge Basket
