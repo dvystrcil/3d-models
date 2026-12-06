@@ -13,7 +13,9 @@ repo instead, like [picture-frame-stand](https://github.com/dvystrcil/picture-fr
 | [`records/downloads.csv`](records/downloads.csv) | Other people's models I've downloaded: site, ID, URL, designer, licence. **Only the record**: their files are never committed here. |
 | [`tools/inventory_3d.py`](tools/inventory_3d.py) | A read-only inventory of a model folder. It guesses origin from the evidence the files carry. |
 | [`tools/contact_sheet.py`](tools/contact_sheet.py) | A numbered thumbnail page of one origin class from `inventory.csv` (default `unknown`), so the owner can pick out their own models at a glance. It uses the slicer's plate render inside a 3MF first, then an [f3d](https://f3d.app) render of the largest STL/STEP, then a photo. |
-| [`tests/`](tests/) | Fixture tests for both tools. |
+| [`records/gallery.csv`](records/gallery.csv) | Which published models go to [fc-gallery](https://fc-gallery.sirddail.net), from which source files. `hold` rows wait for an answer (the note says what). |
+| [`tools/gallery_manifest.py`](tools/gallery_manifest.py), [`tools/blend_export.py`](tools/blend_export.py), [`tools/wrap_fcstd.py`](tools/wrap_fcstd.py) | Turn each `ready` row into an `.FCStd` carrying the page's licence and, for a remix, its parents. See [The gallery](#the-gallery). |
+| [`tests/`](tests/) | Fixture tests for the tools that run without Blender or FreeCAD. |
 | `models/` | (Not yet.) My own sources, one folder per model, each with its own `LICENSE`. |
 
 ## Licences
@@ -57,3 +59,23 @@ Neither tool writes inside the folder it scans. The inventory's origin column is
 **"own" is the weakest guess.** A source file only shows who last saved it. A download imported into Blender and
 resized looks exactly like an original. Two of my published remixes were classed "own" this way. Treat "own" as
 "has a source file" until `published.csv`, or I, say otherwise.
+
+## The gallery
+
+Published models go to fc-viewer as `.FCStd` files, so each carries its licence (`License`, `LicenseURL`),
+`CreatedBy` and a `Comment` with its origin and, for a remix, its parents. The viewer shows the licence on every
+card and download. These are **converted meshes** (STEP parts stay solids): not editable FreeCAD histories. A model
+is rebuilt as a real FreeCAD history only when it's next changed.
+
+```sh
+python3 tools/gallery_manifest.py > /tmp/g/manifest.json                    # records -> what to build
+blender -b <file.blend> --python tools/blend_export.py -- <object> /tmp/g/work/<name>/<object>.stl   # blend parts only
+GALLERY_MANIFEST=/tmp/g/manifest.json GALLERY_WORK=/tmp/g/work GALLERY_OUT=/tmp/g/out freecadcmd tools/wrap_fcstd.py
+curl --data-binary @/tmp/g/out/<name>.FCStd "http://<fc-viewer>/api/models/<name>?filename=<name>.FCStd"
+```
+
+`wrap_fcstd.py` re-reads every saved file and stops if the licence didn't land: FreeCAD's default is "All rights
+reserved". Snap Blender has a private `/tmp`, so keep its script and output elsewhere.
+
+A **remix** goes public only where its parents' credit is shown, not just stored in the file
+([fc-viewer#31](https://github.com/dvystrcil/fc-viewer/issues/31)).
