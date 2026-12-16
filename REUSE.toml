@@ -7,3 +7,10 @@ version = 1
 path = "**"
 SPDX-FileCopyrightText = "2026 dvystrcil"
 SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+# My own redesign of a broken injection-moulded part (not a remix). The script that builds it is CC BY-NC too, so
+# running it can't sidestep the NC.
+path = "models/christmas-tree-holder/**"
+SPDX-FileCopyrightText = "2026 dvystrcil"
+SPDX-License-Identifier = "CC-BY-NC-4.0"
