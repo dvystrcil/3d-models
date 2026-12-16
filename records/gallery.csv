@@ -3,7 +3,6 @@ Elegoo Spool Center Holder,elegoo-spool-center-holder,Organizers/ultralight-eleg
 Funnel for Polymaker Polydryer Desiccant dryer,polydryer-funnel,dryer-funnel-Dryer-standard.001.stl,ready,
 Cap wrench for Nozzle torque wrench,nozzle-torque-wrench-cap-wrench,Printer/nozzle-torque-wrench-model_files/cap-wrench-v1.1.stl,ready,v1.1 (2024-12-22) is the newer of the two exports
 "Magnetic Poster Hangers, 6mmx3mm magnets version",magnetic-poster-hangers-6x3,Poster Corners/poster-magnet-corner-base-6x3mm.stl;Poster Corners/poster-magnet-corner-cap-6x3mm.stl;Poster Corners/poster-magnet-edge-base-6x3mm.stl;Poster Corners/poster-magnet-edge-cap-6x3mm.stl,ready,
-Purge Bin for Neptune 4,neptune-4-purge-bin,Printer/Purge Bin/Purge Bin v5.step,ready,v5 is the newest STEP (Fusion)
 Inner Tree Light,inner-tree-light,Cone.stl,ready,
 Neptune 4 Pro Improved Tensioner,neptune-4-pro-improved-tensioner,blend:Printer/n4pro-tensioner-test.blend#n4pro tensioner quick patch.001,ready,no STL export beside the .blend: the modifier-applied mesh of its one visible object
 Recessed Crawl Space Vent Plugs,crawl-space-vent-plugs,Home Vent Cover/home-vent-cover-vent-cover.001.stl,ready,
@@ -12,5 +11,5 @@ Door Stopper Medallion,door-stopper-medallion,Door Stopper Medalion/medaliion-me
 Battletech Bookmark,battletech-bookmark,Bookmarks/Battletech/battletech bookmark.stl,ready,the Shrapnel chevron is Catalyst Game Labs' trademark: never commercial
 PTFE to USB Clips,ptfe-to-usb-clips,Printer/bowden clips/bowden clips 4mm-usb.stl;Printer/bowden clips/bowden clips 6mm-usb.stl,ready,"owner 2026-12-15, from the Printables page: these two STLs (29 kB, 2024-11-04); the 6mm-usb-1 files of 2024-12-02 are a later, unpublished revision"
 Z Endstop for Elegoo Neptune 4 and 4 Pro,z-endstop-neptune-4,,hold,20 STLs with several cover/base versions: which set is the published one?
-Purge Basket,neptune-4-purge-bin,Printer/Purge Bin/Purge Bin v5.step,same,"its Printables download (1190660, 2026-12-15) is purge-bin-v5.step, byte-identical to Purge Bin v5.step: already in the gallery as Purge Bin for Neptune 4 (neptune-4-purge-bin)"
+Purge Basket,neptune-4-purge-bin,Printer/Purge Bin/Purge Bin v5.step,ready,"v5 is the published STEP (byte-identical to the page's purge-bin-v5.step, Printables 1190660); the name neptune-4-purge-bin is kept from an invented title so its link and share hold"
 Neptune 4 Purge Bucket (Shorter),neptune-4-purge-bucket-shorter,Printer/poop buckets/neptune-4-purge-bucket-shorter-model_files/neptune-4-purge-bucket-short-v0.step,ready,"the published STEP, from the owner's Printables download (1190656) 2026-12-15"
