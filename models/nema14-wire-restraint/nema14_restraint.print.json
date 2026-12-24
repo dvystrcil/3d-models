@@ -1,0 +1,16 @@
+{
+  "up": [0, 0, 1],
+  "why_up": "flat on the face that lies against the motor's ears: the band bends along the layers when the cable is pulled, and everything stands on the bed",
+  "top_chamfer": "bed",
+  "loads": [
+    {"what": "the cable is pulled to the rear: the band bends between the plug and the screws", "stretch": [0, 1, 0]},
+    {"what": "the cable is pulled to the rear: the lip lifts the box's side walls", "stretch": [0, 0, 1], "accepted": "the XH plug pulls apart first (friction only). At an assumed 20 N the two walls carry well under 2 MPa"},
+    {"what": "the cable swings sideways: the box's walls bend", "stretch": [0, 0, 1], "accepted": "the box is under 9 mm high and closed on three sides"}
+  ],
+  "fits": [
+    {"what": "M3 screws in the ears", "clearance": 0.4, "why": "free fit, and it takes up the ears' tolerance"},
+    {"what": "the motor's body in the bore", "clearance": 0.7, "why": "slides on from the rear; the screws locate it"},
+    {"what": "the plug's collar in its slot, width", "clearance": 0.4, "why": "pushed in by hand; copies of XH vary"},
+    {"what": "the plug's collar in its slot, height", "clearance": 0.2, "why": "play before the sloped lip meets the collar's edge"}
+  ]
+}
