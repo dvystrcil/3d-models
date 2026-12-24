@@ -14,3 +14,9 @@ SPDX-License-Identifier = "MIT"
 path = "models/christmas-tree-holder/**"
 SPDX-FileCopyrightText = "2026 dvystrcil"
 SPDX-License-Identifier = "CC-BY-NC-4.0"
+
+[[annotations]]
+# My own design, made to fit a motor and a connector (no vendor's model inside: the motor and plugs are simple stand-ins).
+path = "models/nema14-wire-restraint/**"
+SPDX-FileCopyrightText = "2026 dvystrcil"
+SPDX-License-Identifier = "CC-BY-NC-4.0"
