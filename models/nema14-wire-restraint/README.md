@@ -37,7 +37,7 @@ room for the box, which reaches 28 mm from the motor's centre. The mating half w
 | File | What |
 |---|---|
 | [`nema14_restraint.FCStd`](nema14_restraint.FCStd) | The part as a FreeCAD history: a `Params` sheet, constrained sketches, pads and pockets |
-| [`nema14_restraint.print.json`](nema14_restraint.print.json) | The About your part file: which side goes on the bed, what pulls on the part, and what goes in it. The print check reads it |
+| [`nema14_restraint.print.json`](nema14_restraint.print.json) | This file contains parameters read by **Print check** in the [Print Preflight](https://github.com/dvystrcil/vt350/tree/main/platform/freecad-workbench) workbench for FreeCAD, or by its script `printcheck.sh`. It describes the print orientation and how loads are applied, to check that no load pulls the layers apart |
 | [`nema14_restraint_fc.py`](nema14_restraint_fc.py) | Builds the part, and checks that it holds the plug and clears the motor, wires and cable |
 | [`nema14_assembly_fc.py`](nema14_assembly_fc.py) | Makes the file in the gallery: the part on a stand-in motor |
 
