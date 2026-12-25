@@ -1,0 +1,9 @@
+{
+  "exceptions": [
+    {
+      "rule": "bore",
+      "at": [0, 0, 10.7],
+      "why": "the magnets sit against a flat floor, 0.6 thick. A cone over the bore would cut through it"
+    }
+  ]
+}
