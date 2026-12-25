@@ -20,3 +20,9 @@ SPDX-License-Identifier = "CC-BY-NC-4.0"
 path = "models/nema14-wire-restraint/**"
 SPDX-FileCopyrightText = "2026 dvystrcil"
 SPDX-License-Identifier = "CC-BY-NC-4.0"
+
+[[annotations]]
+# My own design: a hand tool. The hole it is checked against is redrawn from its measured sizes.
+path = "models/magnet-press/**"
+SPDX-FileCopyrightText = "2026 dvystrcil"
+SPDX-License-Identifier = "CC-BY-NC-4.0"

@@ -16,7 +16,7 @@ repo instead, like [picture-frame-stand](https://github.com/dvystrcil/picture-fr
 | [`records/gallery.csv`](records/gallery.csv) | Which published models go to [fc-gallery](https://fc-gallery.sirddail.net), from which source files. `hold` rows wait for an answer (the note says what). |
 | [`tools/gallery_manifest.py`](tools/gallery_manifest.py), [`tools/blend_export.py`](tools/blend_export.py), [`tools/wrap_fcstd.py`](tools/wrap_fcstd.py) | Turn each `ready` row into an `.FCStd` carrying the page's licence and, for a remix, its parents. See [The gallery](#the-gallery). |
 | [`tests/`](tests/) | Fixture tests for the tools that run without Blender or FreeCAD. |
-| [`models/`](models/) | My own sources, one folder per model, each with its own `LICENSE` and a `REUSE.toml` annotation. Today: [christmas-tree-holder](models/christmas-tree-holder/) and [nema14-wire-restraint](models/nema14-wire-restraint/) (a draft), both CC BY-NC 4.0. |
+| [`models/`](models/) | My own sources, one folder per model, each with its own `LICENSE` and a `REUSE.toml` annotation. Today: [christmas-tree-holder](models/christmas-tree-holder/), [nema14-wire-restraint](models/nema14-wire-restraint/) (a draft) and [magnet-press](models/magnet-press/) (a draft), all CC BY-NC 4.0. |
 
 ## Licences
 
