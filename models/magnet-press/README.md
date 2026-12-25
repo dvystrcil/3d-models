@@ -73,7 +73,9 @@ Calculated, not measured: the anvil pulls a loose magnet with about 18 g at the 
 |---|---|
 | `magnet_anvil.FCStd`, `magnet_plug.FCStd`, `magnet_press.FCStd` | The parts as FreeCAD histories: a `Params` sheet, constrained sketches and features. No print preparation yet |
 | [`magnet_anvil.print.json`](magnet_anvil.print.json) | The start of the anvil's About Your Part file for [Print Preflight](https://github.com/dvystrcil/fc-print-preflight). It holds one exception: the magnet bore keeps its flat floor |
+| `magnet_assembly.FCStd` | The parts in use, and beside that taken apart. It links to the three part files: keep all four in one folder |
 | [`magnet_press_fc.py`](magnet_press_fc.py) | Builds the parts and checks them on the dock's holes |
+| [`magnet_assembly_fc.py`](magnet_assembly_fc.py) | Builds the assembly |
 
 ## Build it
 
@@ -82,6 +84,7 @@ Needs FreeCAD 26.3 and a checkout of [vt350](https://github.com/dvystrcil/vt350)
 
 ```sh
 freecadcmd $PWD/magnet_press_fc.py
+freecad $PWD/magnet_assembly_fc.py
 ```
 
 To check files you edited by hand, set `PRESS_FROM=<their folder>`. To try the tool on the real docks, set `PRESS_DOCKS=<folder>`.
