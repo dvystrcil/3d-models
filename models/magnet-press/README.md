@@ -1,6 +1,7 @@
 # Magnet press for 6x3 mm magnets
 
-> **Draft: not test-printed.** Try it on a scrap piece first.
+> **Test-printed on 2026-12-25.** It pressed three magnets into a test piece, without glue. All three stayed in, show the same pole, and
+> sit flush. Not tried yet: a real dock, and long use.
 
 A hand press and an anvil that push 6x3 mm magnets into a printed part, all with the same pole facing the same way.
 
@@ -95,4 +96,4 @@ To check files you edited by hand, set `PRESS_FROM=<their folder>`. To try the t
 - Give the press 6 walls, so that its thin tip is solid.
 - About 70 minutes and 22 g for all three (Orca, Neptune profile, 2026-12-25).
 - Pressing squeezes the layers together. Pushed sideways, the tip bends across them: by hand calculation about 9 MPa at 20 N.
-  No FEM, no test yet.
+  No FEM, and not tested to its limit.

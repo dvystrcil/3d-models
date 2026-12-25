@@ -120,7 +120,7 @@ def main():
         check(not bad and s.isValid() and len(s.Solids) == 1, f"{n}: {len(sk)} sketches fully constrained, one valid solid, {s.Volume:.0f} mm3, {q.XLength:.1f} x {q.YLength:.1f} x {q.ZLength:.1f} {bad}")
         if FROM: continue
         doc.License = "CC-BY-NC-4.0"; doc.LicenseURL = "https://creativecommons.org/licenses/by-nc/4.0/"; doc.CreatedBy = "dvystrcil"
-        doc.Comment = "Draft, not test-printed. " + {"anvil": "Goes under the hole; two 6x3 magnets inside, the plug behind them.", "plug": "Holds the anvil's two magnets.", "press": "Pushes the magnet down to the lip."}[n]
+        doc.Comment = "Test-printed 2026-12-25: three magnets pressed in, same pole, flush. " + {"anvil": "Goes under the hole; two 6x3 magnets inside, the plug behind them.", "plug": "Holds the anvil's two magnets.", "press": "Pushes the magnet down to the lip."}[n]
         dst = f"{OUT}/magnet_{n}.FCStd"; doc.saveAs(dst); x = zipfile.ZipFile(dst).read("Document.xml").decode()
         check("CC-BY-NC-4.0" in x and "/home/" not in x, f"{n}: saved with its licence, no local paths")
     # the anvil's inside: two magnets, then the plug

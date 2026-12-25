@@ -46,7 +46,7 @@ def main():
         if o.isDerivedFrom("App::Link"): v.OverrideMaterial = True; v.ShapeAppearance = [m]
         else: v.ShapeAppearance = [m]; v.Transparency = clear
     d.License = "CC-BY-NC-4.0"; d.LicenseURL = "https://creativecommons.org/licenses/by-nc/4.0/"; d.CreatedBy = "dvystrcil"
-    d.Comment = "Draft, not test-printed. Links to magnet_anvil, magnet_plug and magnet_press.FCStd: keep the four files in one folder."
+    d.Comment = "Test-printed 2026-12-25: three magnets pressed in, same pole, flush. Links to magnet_anvil, magnet_plug and magnet_press.FCStd: keep the four files in one folder."
     App.setActiveDocument(d.Name); Gui.ActiveDocument = Gui.getDocument(d.Name); w = Gui.ActiveDocument.ActiveView
     w.viewIsometric(); w.fitAll(); Gui.updateGui()
     if os.environ.get("PRESS_SHOT"): w.saveImage(os.environ["PRESS_SHOT"], 1400, 900, "White")
