@@ -1,6 +1,7 @@
 # Desk stand for a Dormzie VC029 hand vacuum
 
-> **Draft: not test-printed.** The vacuum's sizes were scaled off photos. Print the fit test first.
+> **Draft: the full stand is not printed yet.** The sizes were scaled off photos, then checked by the owner against the real
+> vacuum, tools and cable (2026-12-25). Print the fit test first if yours may differ.
 
 The vacuum stands nose down in a cup, with sockets for the brush, the wide head and the crevice tool.
 

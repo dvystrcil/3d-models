@@ -10,7 +10,8 @@
 #
 # Sizes of the vacuum, scaled off the owner's photos (2026-12-25), NOT measured with callipers: nozzle 35 (a ruler lay on
 # it), 28 long; body about 75 (the shop's listing says 76.2); shoulder radius about 18; latch 17 wide, from 4 to 48 above the
-# body's lower end; tool ends about 32. Total length 389 is the listing's.
+# body's lower end; tool ends about 32. Total length 389 is the listing's. The owner then checked the fits against the real
+# vacuum, tools and cable (2026-12-25): all good, about 1.5 all round each tool.
 #
 # Run: freecadcmd $PWD/vacuum_stand_fc.py , then ~/Code/vt350/platform/chain/partchain.sh on the .FCStd it writes.
 # Output: ~/Documents/dormzie-vacuum-stand (STAND_OUT). STAND_FROM=<edited .FCStd> checks a file edited by hand.
