@@ -26,3 +26,9 @@ SPDX-License-Identifier = "CC-BY-NC-4.0"
 path = "models/magnet-press/**"
 SPDX-FileCopyrightText = "2026 dvystrcil"
 SPDX-License-Identifier = "CC-BY-NC-4.0"
+
+[[annotations]]
+# My own design, made to fit a shop-bought vacuum (no vendor's model inside: the vacuum and its tools are simple stand-ins).
+path = "models/dormzie-vacuum-stand/**"
+SPDX-FileCopyrightText = "2026 dvystrcil"
+SPDX-License-Identifier = "CC-BY-NC-4.0"
