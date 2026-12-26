@@ -4,12 +4,14 @@
   "loads": [
     {"what": "the vacuum's weight (about 0.6 kg) presses down through the seat", "stretch": [1, 0, 0]},
     {"what": "a knock on the vacuum bends the cup, about 3 Nm at worst", "stretch": [0, 0, 1],
-     "accepted": "it crosses the layers, but the tube is 84 mm across: well under 1 MPa by hand calculation, and the stand tips over first"}
+     "accepted": "it crosses the layers, but the tube is 84 mm across: well under 1 MPa by hand calculation, and the stand tips over first"},
+    {"what": "a snagged charging cable pulls the hook's rear finger to the rear, about 10 N", "stretch": [1, 0, 0]}
   ],
   "fits": [
     {"what": "the vacuum's body in the cup", "clearance": 3.0, "why": "drops in by hand; the 45 degree seat centres it, so the body's exact size (scaled off photos, 75 to 76) doesn't matter"},
     {"what": "the nozzle in the well", "clearance": 21.0, "why": "never touches: the body's rounded shoulder carries the weight, and the nozzle may sit off-centre"},
-    {"what": "an accessory's round end in its socket", "clearance": 3.0, "why": "loose, lifts out with one hand; the ends are about 32 across, scaled off a photo"}
+    {"what": "an accessory's round end in its socket", "clearance": 3.0, "why": "loose, lifts out with one hand; the ends are about 32 across, scaled off a photo"},
+    {"what": "a 4 mm charging cable in its hook", "clearance": 1.0, "why": "lies loose; the 3 mm mouth keeps it in. The cable's thickness is a guess"}
   ],
   "top_chamfer": "printer",
   "exceptions": []

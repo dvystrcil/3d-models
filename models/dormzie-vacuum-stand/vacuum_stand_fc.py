@@ -3,6 +3,11 @@
 # How it holds: the rounded shoulder of the dust cup rests on a 45 degree seat, which centres it whatever its exact
 # diameter. The nozzle hangs free in the well under the seat. The front of the cup is open for the dust cup's latch.
 #
+# The charging port is on the tip of the handle, so at the top here (owner, 2026-12-25). The cable comes down behind the stand
+# and through a hook on the base: a snag then pulls on the base, not on the top of the handle, where 1.2 N would tip it.
+# The hook's mouth is at its side, across both pulls (up to the handle, back to the wall). The cable leaves under the rear
+# finger, whose underside climbs at 60 degrees from the hook's root, so it prints without support.
+#
 # Sizes of the vacuum, scaled off the owner's photos (2026-12-25), NOT measured with callipers: nozzle 35 (a ruler lay on
 # it), 28 long; body about 75 (the shop's listing says 76.2); shoulder radius about 18; latch 17 wide, from 4 to 48 above the
 # body's lower end; tool ends about 32. Total length 389 is the listing's.
@@ -11,7 +16,7 @@
 # Output: ~/Documents/dormzie-vacuum-stand (STAND_OUT). STAND_FROM=<edited .FCStd> checks a file edited by hand.
 # Frame: Z up, the bed and the desk at 0; the vacuum's axis at x = y = 0; the front (latch side) is -Y.
 import json, math, os, shutil, sys, traceback
-import FreeCAD, Part, MeshPart
+import FreeCAD, Part, MeshPart, Sketcher
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.environ.get("PLATFORM_FREECAD", os.path.expanduser("~/Code/vt350/platform/freecad")))
@@ -43,6 +48,16 @@ PARAMS = {
     "FRONT_Y": (80.0, "base: how far it reaches to the front"),
     "REAR_Y": (98.0, "base: how far it reaches to the rear"),
     "BASE_R": (12.0, "base: corner rounds"),
+    "CLIP_X": (29.5, "cable hook: its bore, right of the vacuum's axis"),
+    "CLIP_Y": (90.0, "cable hook: its bore, behind the vacuum's axis"),
+    "CLIP_DIA": (5.0, "cable hook: bore, for a cable up to about 4.5"),
+    "CLIP_MOUTH": (3.0, "cable hook: mouth, a thicker cable is pushed through it"),
+    "CLIP_WALL": (2.43, "cable hook: fingers, 6 lines"),
+    "CLIP_ROOT": (5.0, "cable hook: solid behind the bore"),
+    "CLIP_TIP": (4.5, "cable hook: from the bore's axis to the finger tips"),
+    "CLIP_Z": (32.0, "cable hook: its top"),
+    "CLIP_EXIT": (5.0, "cable hook: exit under the rear finger, height at the root"),
+    "CLIP_RISE": (12.2, "cable hook: how far the exit's roof climbs to the tip (60 degrees)"),
     "ROOT_R": (4.0, "blend where the cup and sockets meet the base"),
 }
 
@@ -51,6 +66,19 @@ def log(m): print(m, flush=True); LOG.append(m)
 def check(ok, m):
     log(("ok    " if ok else "FAIL  ") + m)
     if not ok: FAILS.append(m)
+
+
+def slope(body, name, placement, x0, x1, low, z0, z1):
+    """A closed four-sided outline: upright sides at x0 and x1, a level floor at low, a roof from (x0, z0) to (x1, z1)."""
+    sk = pd._sketch(body, name, placement); v = pd._v; C = Sketcher.Constraint
+    q = [V(v(x), v(y), 0) for x, y in ((x0, low), (x1, low), (x1, z1), (x0, z0))]
+    g = [sk.addGeometry(Part.LineSegment(q[i], q[(i + 1) % 4]), False) for i in range(4)]
+    for i in range(4): sk.addConstraint(C("Coincident", g[i], 2, g[(i + 1) % 4], 1))
+    sk.addConstraint(C("Horizontal", g[0])); sk.addConstraint(C("Vertical", g[1])); sk.addConstraint(C("Vertical", g[3]))
+    for kind, geo, pos, val, n in (("DistanceX", g[0], 1, x0, "x0"), ("DistanceX", g[0], 2, x1, "x1"), ("DistanceY", g[0], 1, low, "low"),
+                                   ("DistanceY", g[2], 1, z1, "tip"), ("DistanceY", g[2], 2, z0, "root")):
+        pd._distance(sk, kind, geo, pos, val, f"{name}_{n}")
+    return sk
 
 
 def build(doc):
@@ -76,7 +104,17 @@ def build(doc):
     pd.pocket(b, at(pd.circles(b, "Socket_bores", level("SOCK_Z"), socks, P.SOCK_DIA / 2), "SOCK_Z"), P.SOCK_Z - P.BASE_T, name="Socket_cut")
     slot = pd.outline(b, "Slot", pd.frame(O, X, Z), [((-P.SLOT_W / 2, P.SEAT_Z), P.SLOT_R), ((P.SLOT_W / 2, P.SEAT_Z), P.SLOT_R),
                                                       ((P.SLOT_W / 2, P.CUP_Z + 5), None), ((-P.SLOT_W / 2, P.CUP_Z + 5), None)])
-    cut = pd.pocket(b, slot, P.CUP_DIA, reversed=True, name="Slot_cut")
+    pd.pocket(b, slot, P.CUP_DIA, reversed=True, name="Slot_cut")
+    x0, x1, half = P.CLIP_X - P.CLIP_DIA / 2, P.CLIP_X + P.CLIP_TIP, P.CLIP_DIA / 2 + P.CLIP_WALL
+    pd.pad(b, pd.outline(b, "Clip", xy, [((x0 - P.CLIP_ROOT, P.CLIP_Y - half), 1.5), ((x1, P.CLIP_Y - half), 0.8),
+                                         ((x1, P.CLIP_Y + half), 0.8), ((x0 - P.CLIP_ROOT, P.CLIP_Y + half), 1.5)]), P.CLIP_Z, name="Clip_pad")
+    pd.pocket(b, at(pd.circles(b, "Clip_bore", level("CLIP_Z"), [(P.CLIP_X, P.CLIP_Y)], P.CLIP_DIA / 2), "CLIP_Z"), P.CLIP_Z - P.BASE_T, name="Clip_bore_cut")
+    m = P.CLIP_MOUTH / 2
+    pd.pocket(b, at(pd.outline(b, "Clip_mouth", level("CLIP_Z"), [((P.CLIP_X, P.CLIP_Y - m), None), ((x1 + 1, P.CLIP_Y - m), None),
+                    ((x1 + 1, P.CLIP_Y + m), None), ((P.CLIP_X, P.CLIP_Y + m), None)]), "CLIP_Z"), P.CLIP_Z - P.BASE_T, name="Clip_mouth_cut")
+    ex = slope(b, "Clip_exit", pd.frame(V(0, PARAMS["CLIP_Y"][0], 0), X, Z), x0, x1, P.BASE_T, P.BASE_T + P.CLIP_EXIT, P.BASE_T + P.CLIP_EXIT + P.CLIP_RISE)
+    ex.setExpression(".Placement.Base.y", "Params.CLIP_Y")
+    cut = pd.pocket(b, ex, half + 1, name="Clip_exit_cut")
     doc.recompute()
     sh, z = b.Shape, PARAMS["BASE_T"][0]
     want = (PARAMS["CUP_DIA"][0] / 2 + PARAMS["CUP_WALL"][0], PARAMS["SOCK_DIA"][0] / 2 + PARAMS["SOCK_WALL"][0])
@@ -114,6 +152,22 @@ def tools(G):
     crev = cyl(16, z, z + 60, x).fuse(Part.makeBox(12, 26, 150, V(x - 6, -13, z + 60)))
     wide = cyl(16, z, z + 65, 0, y).fuse(Part.makeBox(120, 45, 40, V(-60, y - 22.5, z + 65)))
     return {"tool_brush": brush, "tool_crevice": crev, "tool_wide": wide}
+
+
+def cable(G, top, r=2.0, bend=6.0):
+    """A 4 mm cable: from the handle's tip (height top) over the back, down through the hook, out to the rear."""
+    x, y, zl = G["CLIP_X"], G["CLIP_Y"], G["BASE_T"] + r + 0.2
+    up = G["CLIP_Z"] + 6
+    c = Part.BSplineCurve(); c.interpolate(Points=[V(x, y, up), V(x, 106, up + 45), V(24, 112, 170), V(12, 80, top - 20), V(2, 34, top + 42), V(0, 0, top + 14)],
+                                           InitialTangent=V(0, 0, 1), FinalTangent=V(0, 0, -1))
+    k = math.sqrt(0.5) * bend
+    path = [c.toShape(), Part.makeLine(V(x, y, zl + bend), V(x, y, up)),
+            Part.Arc(V(x, y, zl + bend), V(x, y + bend - k, zl + bend - k), V(x, y + bend, zl)).toShape(), Part.makeLine(V(x, y + bend, zl), V(x, 150, zl))]
+    out = []
+    for e in path:
+        t = e.tangentAt(e.FirstParameter); prof = Part.Wire(Part.makeCircle(r, e.valueAt(e.FirstParameter), t))
+        out.append(Part.Wire(e).makePipeShell([prof], True, True))
+    return {"cable": Part.makeCompound(out), "cable_plug": Part.makeBox(11, 6.5, 14, V(-5.5, -3.25, top))}
 
 
 def stl(sh, path): MeshPart.meshFromShape(Shape=sh, LinearDeflection=0.03, AngularDeflection=0.12).write(path)
@@ -155,26 +209,43 @@ def main():
     t = tools(G); g = dict(vacuum(z), **t)
     for n, q in t.items():
         v = s.common(q).Volume + sum(q.common(o).Volume for m, o in g.items() if m != n); check(v < 0.01, f"{n} clear of the stand, the vacuum and the other tools ({v:.2f})")
+    # the cable: through the hook without touching, held in sideways, and leaving under the rear finger
+    top = z - NOZ_L + LEN; cb = cable(G, top); x, y = G["CLIP_X"], G["CLIP_Y"]
+    check(all(q.isValid() for q in cb["cable"].Solids) and len(cb["cable"].Solids) == 4, "the stand-in cable is four solid lengths")
+    v = {n: s.common(q).Volume for n, q in cb.items()}; check(max(v.values()) < 0.01, f"a 4 mm cable runs from the handle through the hook and out, clear of the stand {v}")
+    v = {(n, m): round(q.common(o).Volume, 2) for n, q in cb.items() for m, o in g.items() if q.common(o).Volume > 0.01}
+    check(not v, f"the cable is clear of the vacuum and the tools {v}")
+    probe = lambda dx, dy: s.common(cyl(2, G["CLIP_Z"] - 6, G["CLIP_Z"] - 1, x + dx, y + dy)).Volume
+    check(min(probe(0, 1.5), probe(0, -1.5), probe(-1.5, 0), probe(2.5, 0)) > 0.5, "the hook stops a 4 mm cable on all four sides (the mouth is narrower)")
+    roof = math.degrees(math.atan(G["CLIP_RISE"] / (G["CLIP_TIP"] + G["CLIP_DIA"] / 2))); check(roof >= 59.9, f"the exit's roof climbs at {roof:.1f} degrees")
+    fin = G["CLIP_Z"] - G["BASE_T"] - G["CLIP_EXIT"] - G["CLIP_RISE"]; check(fin >= 8, f"the rear finger is {fin:.1f} tall at its tip")
+    edge = G["REAR_Y"] - y - G["CLIP_DIA"] / 2 - G["CLIP_WALL"]; check(edge > 1.5, f"the hook stands {edge:.1f} inside the base's rear edge")
+    g.update(cb)
     doc.License = "CC-BY-NC-4.0"; doc.LicenseURL = "https://creativecommons.org/licenses/by-nc/4.0/"; doc.CreatedBy = "dvystrcil"
     doc.saveAs(OUT + "/vacuum_stand.FCStd"); shutil.copy(HERE + "/vacuum_stand.print.json", OUT)
     # the test print: 14 mm of the cup with the top of its seat, and a slice of one socket
     ring = s.common(Part.makeBox(100, 100, 20.0, V(-50, -50, G["SEAT_Z"] + 5))).translated(V(0, 0, -G["SEAT_Z"] - 5))
     sock = s.common(Part.makeBox(50, 50, 8.0, V(G["SOCK_X"] - 25, -25, G["SOCK_Z"] - 8.0))).translated(V(-G["SOCK_X"], 0, -(G["SOCK_Z"] - 8.0)))
+    fl = G["CLIP_Z"] - 9.0
+    hook = s.common(Part.makeBox(20, 14, 9.0, V(x - 11, y - 7, fl))).translated(V(62 - x, -y, -fl))
     parts = []
-    for n, q in (("cup", ring), ("socket", sock)):
+    for n, q in (("cup", ring), ("socket", sock), ("hook", hook)):
         check(q.isValid() and len(q.Solids) == 1, f"test {n}: one solid")
-        q, i = printchamfer.chamfer(q, V(0, 0, 1), 0.5, 0, 0.2); log(f"info  test {n}: {i['bottom']} bed chamfers, skipped {i['skipped']}, failed {i.get('failed')}"); parts.append(q)
+        q, i = printchamfer.chamfer(q, V(0, 0, 1), 0.4 if n == "hook" else 0.5, 0, 0.2); log(f"info  test {n}: {i['bottom']} bed chamfers, skipped {i['skipped']}, failed {i.get('failed')}"); parts.append(q)
     stl(Part.makeCompound(parts), OUT + "/fit-test.stl")
     r = OUT + "/render"; os.makedirs(r, exist_ok=True)
     for n, q in dict(g, stand=s).items(): stl(q, f"{r}/{n}.stl")
-    C = {"stand": (0.9, 0.25, 0.03), "vac_clear": (.45, .42, .45), "vac_latch": (.05, .03, .08)}
+    C = {"stand": (0.9, 0.25, 0.03), "vac_clear": (.45, .42, .45), "vac_latch": (.05, .03, .08), "cable": (.75, .75, .72), "cable_plug": (.75, .75, .72)}
     bk = {n: {"material": "PETG", "color": C.get(n, (.02, .02, .02) if n.startswith("vac") else (.06, .06, .07)), "labels": [n]} for n in dict(g, stand=s)}
-    vw = [{"name": "in_use", "pos": (560, -1010, 520), "look": (0, 0, 195), "lens_mm": 48},
-          {"name": "alone", "pos": (230, -400, 330), "look": (0, 5, 35), "lens_mm": 50, "hide": list(g)}]
+    vw = [{"name": "in_use", "pos": (600, -1080, 545), "look": (0, 0, 218), "lens_mm": 44},
+          {"name": "alone", "pos": (230, -400, 330), "look": (0, 5, 35), "lens_mm": 50, "hide": list(g)},
+          {"name": "rear", "pos": (520, 1010, 470), "look": (0, 0, 215), "lens_mm": 44},
+          {"name": "hook", "pos": (150, 235, 110), "look": (28, 88, 18), "lens_mm": 60, "hide": [n for n in g if not n.startswith("cable")]}]
     json.dump({"model": "stand", "buckets": bk, "lights": [], "camera": None, "views": vw}, open(r + "/scene.json", "w"))
 
 
+if os.environ.get("STAND_LIB"): main = lambda: None
 try: main()
 except Exception: log("FAIL  " + traceback.format_exc()); FAILS.append("crash")
 log("vacuum stand: " + ("OK" if not FAILS else f"FAILED {len(FAILS)}"))
-open(OUT + "/vacuum_stand.log", "w").write("\n".join(LOG) + "\n"); os._exit(bool(FAILS))
+if not os.environ.get("STAND_LIB"): open(OUT + "/vacuum_stand.log", "w").write("\n".join(LOG) + "\n"); os._exit(bool(FAILS))
