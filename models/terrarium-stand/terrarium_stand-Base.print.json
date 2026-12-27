@@ -1,0 +1,65 @@
+{
+  "up": [
+    0,
+    0,
+    1
+  ],
+  "why_up": "as it stands: flat underside, the tray and the slot open upwards",
+  "top_chamfer": "none",
+  "loads": [
+    {
+      "what": "a knock at the top of the hoop pries the slot's walls apart",
+      "stretch": [
+        0,
+        0,
+        1
+      ],
+      "accepted": "the stand tips first: the push that tips it puts under 5 MPa on the walls by hand calculation, and they are 4.8 thick with a 3 mm round at the foot"
+    },
+    {
+      "what": "the glass and the screws press the slot's floor",
+      "stretch": [
+        1,
+        0,
+        0
+      ]
+    }
+  ],
+  "fits": [
+    {
+      "what": "the foot in the slot",
+      "clearance": 0.2,
+      "why": "each side; drops in by hand, and the screws pull it down on the floor"
+    },
+    {
+      "what": "M3 screws in their holes",
+      "clearance": 0.4,
+      "why": "free fit"
+    },
+    {
+      "what": "M3 button heads in their recesses",
+      "clearance": 0.7,
+      "why": "clears; 0.6 deeper than the head, so it never touches the counter"
+    }
+  ],
+  "exceptions": [
+    {
+      "rule": "bore",
+      "at": [
+        -28,
+        0,
+        2.2
+      ],
+      "why": "the screw's head sits on this roof: it closes in two steps of one layer, so no cone is needed"
+    },
+    {
+      "rule": "bore",
+      "at": [
+        28,
+        0,
+        2.2
+      ],
+      "why": "the screw's head sits on this roof: it closes in two steps of one layer, so no cone is needed"
+    }
+  ]
+}
