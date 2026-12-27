@@ -2,27 +2,28 @@
 
 > **Draft: not test-printed.**
 
-A teardrop hoop with a hook, on a round base that is also a drip tray. The glass hangs in the middle of the base, so its weight
-can't tip the stand. 230 mm high, 150 mm across. **Licence:** [CC BY-NC 4.0](LICENSE). My own design.
+A hoop in the shape of the glass, a double teardrop, with a hook, on a round base that is also a drip tray. The glass hangs in the middle of the base, so its weight
+can't tip the stand. 258 mm high, 150 mm across. **Licence:** [CC BY-NC 4.0](LICENSE). My own design.
 
 ## Measure first
 
 | What | The model expects | Where that comes from |
 |---|---|---|
 | Glass, width | 81 mm; the hoop is 122 inside | a photo on a cutting mat |
-| Glass, height with its ring | 134 mm | the same photo |
+| Glass, height with its ring | 170 mm | a second photo, with the lower tip in view |
 | Glass, depth and weight | as deep as wide, 0.5 kg | **assumed** |
 | Cord | up to 4 mm thick | **assumed** |
 
 ## Parts
 
-- Hoop and base, printed (PETG): about 124 g together.
+- Hoop and base, printed (PETG): about 122 g together.
 - 2 M3x16 button-head screws (ISO 7380) and 2 M3 nuts (ISO 4032), stainless for a bathroom.
-- The glass's own cord, tied in a loop about 72 mm round, plus the knot.
+- The glass's own cord, tied in a loop about 68 mm round, plus the knot.
 
 ## Printing
 
-Both parts as their STL lies, 0.2 mm layers, automatic supports **off**. About 51 minutes for the hoop and 57 for the base (Orca,
+The hoop is 250 mm long and fits a 235 mm bed only **diagonally**: print `terrarium_stand-Hoop-diagonal.stl`, which is already turned.
+Both parts as their STL lies, 0.2 mm layers, automatic supports **off**. About 53 minutes for the hoop and 55 for the base (Orca,
 Neptune profile, 2026-12-26).
 
 ## Assembly
@@ -43,6 +44,7 @@ its `platform/freecad`). Output goes to `~/Documents/terrarium-stand` (`STAND_OU
 ```sh
 freecadcmd $PWD/terrarium_stand_fc.py
 ~/Code/vt350/platform/chain/partchain.sh ~/Documents/terrarium-stand/terrarium_stand.FCStd --out ~/Documents/terrarium-stand/print
+cd ~/Documents/terrarium-stand/print && python3 $OLDPWD/turn_hoop.py terrarium_stand-Hoop.stl terrarium_stand-Hoop-diagonal.stl
 ```
 
 The `.FCStd` is an editable history with a `Params` sheet. To check a file you edited by hand, set `STAND_FROM=<edited .FCStd>`.

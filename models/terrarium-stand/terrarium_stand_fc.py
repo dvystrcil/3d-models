@@ -1,10 +1,11 @@
-# Hanging stand for a glass teardrop terrarium: a teardrop hoop with a hook, on a round base that is also a drip tray.
+# Hanging stand for a glass teardrop terrarium: a double-teardrop hoop with a hook, on a round base that is also a drip tray.
 # Two printed parts, two M3x16 screws, two M3 nuts. Licence: CC BY-NC 4.0.
 #
 # Frame: as it stands. X = left-right, Y = towards the back, Z = up; Z 0 = the counter; the hoop lies in the XZ plane.
 # Print: the hoop lies on its front (-Y on the bed), the base as it stands.
-# Where the numbers come from: the owner's photo of the glass on an inch cutting mat (2026-12-26):
-#   glass 81 wide, 134 tall with its ring, vines 32 below it. It lies above the mat, so it is really a little smaller.
+# Where the numbers come from: the owner's two photos of the glass on an inch cutting mat (2026-12-26). The second shows its lower tip:
+#   a double teardrop, 81 wide, 170 from the top of its ring to its lower tip, widest 79 above that tip; the vines end level with the
+#   tip. The glass lies above the mat, so it is really a little smaller.
 #   Its depth, weight and cord are NOT measured (assumed: as deep as wide, 0.5 kg wet, cord up to 4 mm).
 # Run (FreeCAD 26.3; needs vt350's platform/freecad, PLATFORM_FREECAD to point elsewhere): see README.md here.
 #   STAND_FROM=<edited .FCStd>  check an edited file instead of building from this script
@@ -24,22 +25,26 @@ def check(ok, m):
     log(("ok    " if ok else "FAIL  ") + m)
     if not ok: FAILS.append(m)
 
-GLASS_W, GLASS_H, VINES, CORD, GLASS_KG = 81.0, 134.0, 32.0, 2.6, 0.5
+GLASS_W, GLASS_H, VINES, CORD, GLASS_KG = 81.0, 170.0, 0.0, 2.6, 0.5
+GLASS_BELLY = 79.0                                              # its widest place, above its lower tip
 
 PARAMS = {
     "HOOP_T": (14.0, "hoop thickness, front to back: 70 layers"),
     "BAND": (12.0, "width of the hoop's band"),
-    "BELLY_RAD": (73.0, "outside of the hoop's round belly"),
+    "BELLY_RAD": (73.0, "outside of the hoop at its widest"),
+    "BELLY_Z": (120.0, "height of its widest place: the same as the glass's"),
     "TOP_RAD": (32.0, "outside of the hoop's round top"),
-    "HOOP_LOW": (12.0, "lowest point of the hoop's outside, above the counter"),
-    "HOOP_TOP": (230.0, "highest point of the stand"),
-    "HOOK_Z": (198.5, "middle of the hook's bend"),
+    "TIP_RAD": (26.0, "outside of the hoop's lower point, short and blunt like the glass's"),
+    "HOOP_LOW": (11.0, "lowest point of the hoop's outside, above the counter"),
+    "HOOP_TOP": (258.0, "highest point of the stand"),
+    "HOOK_Z": (229.5, "middle of the hook's bend"),
     "HOOK_IN": (4.5, "inside of the hook's bend: a cord up to 4 thick with its knot beside it"),
     "HOOK_BAR": (5.5, "width of the hook's bar"),
     "HOOK_LIP": (6.0, "the hook's tip rises this far above the middle of the bend"),
-    "FOOT_X": (40.0, "half the foot's length"),
+    "FOOT_X": (26.0, "half the foot's length"),
+    "FOOT_TOP": (34.0, "the foot's block ends inside the hoop's band"),
     "FOOT_Z": (8.0, "underside of the foot = floor of the slot in the base"),
-    "SCREW_X": (28.0, "middle to screw"),
+    "SCREW_X": (16.0, "middle to screw"),
     "SCREW_RAD": (1.7, "M3 free fit, 3.4 hole"),
     "SCREW_END": (20.0, "top of the screw's hole in the foot; an M3x16 ends at 18.3"),
     "NUT_W": (5.8, "nut pocket across the flats: 5.5 + 0.3"),
@@ -50,7 +55,7 @@ PARAMS = {
     "BASE_TOP": (10.0, "height of the rim"),
     "TRAY_FLOOR": (4.0, "floor of the tray, 20 layers"),
     "RIM": (4.0, "width of the rim"),
-    "BOSS_X": (52.0, "half the length of the block that holds the foot"),
+    "BOSS_X": (38.0, "half the length of the block that holds the foot"),
     "BOSS_Y": (12.0, "half its width: 4.8 of wall beside the slot"),
     "BOSS_TOP": (18.0, "its top, 8 above the rim so the tray spills before the slot floods"),
     "SLOT_GAP": (0.2, "room round the foot, each side: it drops in by hand, the screws pull it down"),
@@ -64,18 +69,20 @@ def at_z(sk, ref): sk.setExpression(".Placement.Base.z", ref.expr); return sk
 FRONT = lambda: pd.frame(V(0, 0, 0), V(1, 0, 0), V(0, 0, 1))     # sketch x = X, y = Z, normal -Y
 def flat(z): return pd.frame(V(0, 0, pd._v(z)), V(1, 0, 0), V(0, 1, 0))
 
-def teardrop(b, name, r1, z1, r2, z2):
-    """A closed teardrop: a big arc (r1 about height z1), a small one (r2 about z2) and their two outer tangents."""
-    sk = pd._sketch(b, name, FRONT()); R1, Z1, R2, Z2 = map(pd._v, (r1, z1, r2, z2))
-    a = math.asin((R1 - R2) / (Z2 - Z1)); at = lambda r, z, t: V(r * math.cos(t), z + r * math.sin(t), 0)
-    big = sk.addGeometry(Part.ArcOfCircle(Part.Circle(V(0, Z1, 0), V(0, 0, 1), R1), math.pi - a, 2 * math.pi + a), False)
-    top = sk.addGeometry(Part.ArcOfCircle(Part.Circle(V(0, Z2, 0), V(0, 0, 1), R2), a, math.pi - a), False)
-    rt = sk.addGeometry(Part.LineSegment(at(R1, Z1, a), at(R2, Z2, a)), False)
-    lf = sk.addGeometry(Part.LineSegment(at(R2, Z2, math.pi - a), at(R1, Z1, math.pi - a)), False)
-    for g, r, z, n in ((big, r1, z1, "belly"), (top, r2, z2, "top")):
+def teardrop(b, name, r0, z0, r1, z1, r2, z2):
+    """A double teardrop: a wide belly (r1 about height z1), a point above (r2 about z2), one below (r0 about z0), joined by tangents."""
+    sk = pd._sketch(b, name, FRONT()); R0, Z0, R1, Z1, R2, Z2 = map(pd._v, (r0, z0, r1, z1, r2, z2)); pi = math.pi
+    u, d = math.asin((R1 - R2) / (Z2 - Z1)), math.asin((R1 - R0) / (Z1 - Z0)); at = lambda r, z, t: V(r * math.cos(t), z + r * math.sin(t), 0)
+    arc = lambda r, z, a0, a1: sk.addGeometry(Part.ArcOfCircle(Part.Circle(V(0, z, 0), V(0, 0, 1), r), a0, a1), False)
+    line = lambda p, q: sk.addGeometry(Part.LineSegment(p, q), False)
+    right = arc(R1, Z1, -d, u); l1 = line(at(R1, Z1, u), at(R2, Z2, u)); top = arc(R2, Z2, u, pi - u); l2 = line(at(R2, Z2, pi - u), at(R1, Z1, pi - u))
+    left = arc(R1, Z1, pi - u, pi + d); l3 = line(at(R1, Z1, pi + d), at(R0, Z0, pi + d)); low = arc(R0, Z0, pi + d, 2 * pi - d); l4 = line(at(R0, Z0, -d), at(R1, Z1, -d))
+    ring = [right, l1, top, l2, left, l3, low, l4]
+    for a, c in zip(ring, ring[1:] + ring[:1]): sk.addConstraint(C("Tangent", a, 2, c, 1))
+    for g, r, z, n in ((right, r1, z1, "belly"), (top, r2, z2, "top"), (low, r0, z0, "tip")):
         sk.addConstraint(C("PointOnObject", g, 3, -2)); pd._distance(sk, "DistanceY", g, 3, z, f"{name}_{n}_z")
         pd._bind(sk, sk.addConstraint(C("Radius", g, pd._v(r))), r, f"{name}_{n}_r")
-    for c in (C("Tangent", big, 2, rt, 1), C("Tangent", rt, 2, top, 1), C("Tangent", top, 2, lf, 1), C("Tangent", lf, 2, big, 1)): sk.addConstraint(c)
+    sk.addConstraint(C("Coincident", left, 3, right, 3)); sk.addConstraint(C("Equal", left, right))
     return sk
 
 def hook(b, P):
@@ -106,10 +113,10 @@ def rect(b, name, place, x0, x1, y0, y1, r=None): return pd.outline(b, name, pla
 
 def build_hoop(doc, P):
     b = doc.addObject("PartDesign::Body", "Hoop"); T = P.HOOP_T
-    zb, zt = P.HOOP_LOW + P.BELLY_RAD, P.HOOP_TOP - P.TOP_RAD
-    pd.pad(b, teardrop(b, "OutsideSketch", P.BELLY_RAD, zb, P.TOP_RAD, zt), T, symmetric=True, name="Outside")
-    pd.pocket(b, teardrop(b, "InsideSketch", P.BELLY_RAD - P.BAND, zb, P.TOP_RAD - P.BAND, zt), name="Inside")
-    pd.pad(b, rect(b, "FootSketch", FRONT(), -P.FOOT_X, P.FOOT_X, P.FOOT_Z, P.HOOP_LOW + P.BAND), T, symmetric=True, name="Foot")
+    zl, zb, zt, w = P.HOOP_LOW + P.TIP_RAD, P.BELLY_Z, P.HOOP_TOP - P.TOP_RAD, P.BAND
+    pd.pad(b, teardrop(b, "OutsideSketch", P.TIP_RAD, zl, P.BELLY_RAD, zb, P.TOP_RAD, zt), T, symmetric=True, name="Outside")
+    pd.pad(b, rect(b, "FootSketch", FRONT(), -P.FOOT_X, P.FOOT_X, P.FOOT_Z, P.FOOT_TOP), T, symmetric=True, name="Foot")
+    pd.pocket(b, teardrop(b, "InsideSketch", P.TIP_RAD - w, zl, P.BELLY_RAD - w, zb, P.TOP_RAD - w, zt), name="Inside")
     pd.pad(b, hook(b, P), T, symmetric=True, name="Hook"); doc.recompute()
     alongy = lambda e: isinstance(e.Curve, Part.Line) and abs(e.tangentAt(e.FirstParameter).y) > 0.99
     fx, root = PARAMS["FOOT_X"][0], pd._v(P.HOOP_TOP - P.BAND)
@@ -152,35 +159,36 @@ def pipe(pts, r, closed=False):
     k.setFrenetMode(False); k.build(); k.makeSolid(); return k.shape()
 
 def heights():
-    seat = PARAMS["HOOK_Z"][0] - PARAMS["HOOK_IN"][0]; top = seat - PARAMS["HOOK_BAR"][0] - 11.0
+    seat = PARAMS["HOOK_Z"][0] - PARAMS["HOOK_IN"][0]; top = seat - PARAMS["HOOK_BAR"][0] - 8.0
     return seat, top, top - GLASS_H                               # cord seat, top of the glass's ring, bottom of the glass
 
 def standins():
     """The glass, plant, cord, screws and nuts, for the checks and pictures."""
-    seat, top, low = heights(); R = GLASS_W / 2; g = {}; zc = low + R
-    pr = [(0.01, low), (R * .5, low + R * .134), (R * .87, zc - R * .5), (R, zc), (R * .93, zc + R * .42), (R * .66, zc + R * .95), (R * .37, zc + R * 1.42), (R * .23, zc + R * 1.85), (6.0, top - 12), (0.01, top - 9)]
+    seat, top, low = heights(); R = GLASS_W / 2; g = {}; zc = low + GLASS_BELLY
+    pr = [(x, low + z) for x, z in ((3.5, 0), (8, 12), (14, 22), (24, 35), (33, 51), (R, 79), (37.3, 97), (29, 113.5), (18.4, 130), (10.7, 146), (9, 153), (8, 159))]
     def solid(p):
-        c = Part.BSplineCurve(); c.interpolate([V(x, 0, z) for x, z in p], InitialTangent=V(1, 0, 0), FinalTangent=V(-1, 0, 0.1))
-        w = Part.Wire([c.toShape(), Part.makeLine(V(*(p[-1][0], 0, p[-1][1])), V(p[0][0], 0, p[0][1]))]); return Part.Face(w).revolve(V(0, 0, 0), V(0, 0, 1), 360)
-    outer = solid(pr); g["glass_envelope"] = outer
-    inner = solid([(max(0.01, x - 1.8) if x > 0.1 else 0.01, z + (1.8 if n < 3 else -1.8 if n > 7 else 0)) for n, (x, z) in enumerate(pr)])
-    d = V(0, -1, 0.12); d.normalize(); mouth = Part.makeCylinder(29, 60, V(0, 0, zc - 2) + d * 12, d)
+        c = Part.BSplineCurve(); c.interpolate([V(x, 0, z) for x, z in p]); a, e = V(0, 0, p[0][1]), V(0, 0, p[-1][1])
+        w = Part.Wire([c.toShape(), Part.makeLine(V(p[-1][0], 0, e.z), e), Part.makeLine(e, a), Part.makeLine(a, V(p[0][0], 0, a.z))]); return Part.Face(w).revolve(V(0, 0, 0), V(0, 0, 1), 360)
+    outer = solid(pr); w = max(x for x, z in pr) * 2; b = outer.optimalBoundingBox(False)
+    check(abs(b.XLength - w) < 0.6, f"the stand-in glass is {b.XLength:.1f} wide (measured {w:.0f})")
+    inner = solid([(x - 1.8, z + (1.8 if n < 5 else -1.8 if n > 9 else 0)) for n, (x, z) in enumerate(pr)])
+    d = V(0, -1, 0.12); d.normalize(); mouth = Part.makeCylinder(33, 60, V(0, 0, zc - 3) + d * 12, d)
     ring = Part.makeTorus(5.4, 1.9, V(0, 0, top - 7.3), V(0, 1, 0))
     g["glass"] = outer.cut(inner).cut(mouth).fuse(ring); g["glass_envelope"] = outer.fuse(ring)
-    fill = inner.common(Part.makeBox(200, 200, R * 0.75, V(-100, -100, low - 0.1))).cut(mouth)
+    fill = inner.common(Part.makeBox(200, 200, 44, V(-100, -100, low - 0.1))).cut(mouth)
     pl = FreeCAD.Placement(V(0, 0, 0), FreeCAD.Rotation(V(1, 0, 0), 8)); g["soil"] = fill
     hy = PARAMS["HOOP_T"][0] / 2 + CORD / 2 + 1.3; zr = top - 3.8 - CORD / 2 - 0.05; zs = seat + CORD / 2 + 0.6
     g["cord"] = pipe([(0, 0, zs), (0, hy - 2.2, zs), (0, hy, zs - 2.4), (0, hy, seat - 7), (0, 5.2, zr + 6), (0, 3.0, zr + .8), (0, 0, zr),
                       (0, -3.0, zr + .8), (0, -5.2, zr + 6), (0, -hy, seat - 7), (0, -hy, zs - 2.4), (0, -hy + 2.2, zs)], CORD / 2, True)
-    vines, beads = [], []; fy = -R * .80
-    for n, (x, y0, dz) in enumerate(((-17, fy, 58), (-6, fy - 2, 74), (5, fy - 2, 66), (15, fy, 47))):
-        z0 = low + R * .72; end = max(z0 - dz, low - VINES)
+    vines, beads = [], []; fy = -31.0
+    for n, (x, y0, dz) in enumerate(((-17, fy, 32), (-6, fy - 2, 46), (5, fy - 2, 40), (15, fy, 25))):
+        z0 = low + 46; end = max(z0 - dz, low - VINES)
         p = [(x * .8, y0 + 13, z0 + 2), (x, y0 - 4, z0 + 1), (x * 1.05, y0 - 8, z0 - 14), (x, y0 - 5, (z0 + end) / 2 - 4), (x * .9, y0 - 4, end)]
         vines.append(pipe(p, 0.7)); c = Part.BSplineCurve(); c.interpolate([V(*q) for q in p]); m = int(dz / 7)
         for j in range(1, m + 1):
             q = c.value(c.parameterAtDistance(c.length() * j / m - 0.5, c.FirstParameter)); s = 1 if j % 2 else -1
             beads.append(Part.makeSphere(3.4 + .5 * ((j * 7 + n) % 3), q + V(s * 3.0, -1.5, 0)))
-    for x, y, rr in ((-20, 2, 5), (-8, 10, 4.5), (4, 0, 5), (17, 8, 4.6), (12, -12, 4.2), (-14, -12, 4.5), (0, -20, 4.8)): beads.append(Part.makeSphere(rr, V(x, y, low + R * .75 + 3)))
+    for x, y, rr in ((-20, 2, 5), (-8, 10, 4.5), (4, 0, 5), (17, 8, 4.6), (12, -12, 4.2), (-14, -12, 4.5), (0, -20, 4.8)): beads.append(Part.makeSphere(rr, V(x, y, low + 47)))
     g["vines"] = Part.makeCompound(vines); g["pearls"] = Part.makeCompound(beads)
     sx, hd = PARAMS["SCREW_X"][0], PARAMS["HEAD_DEEP"][0]
     g["screws"] = Part.makeCompound([cyl(2.85, hd - 1.65, hd, s * sx).fuse(cyl(1.5, hd, hd + 16, s * sx)) for s in (-1, 1)])
@@ -204,7 +212,8 @@ def main():
         err = [o.Label for o in b.Group if "Invalid" in o.State or "Error" in o.State]; check(not err, f"{b.Label}: every feature recomputes {err}")
         s = b.Shape; q = s.optimalBoundingBox(False)
         check(s.isValid() and len(s.Solids) == 1, f"{b.Label}: one valid solid, {s.Volume / 1000:.1f} cm3, {q.XLength:.1f} x {q.YLength:.1f} x {q.ZLength:.1f}")
-        check(max(q.XLength, q.YLength if b is base else q.ZLength) <= 225, f"{b.Label}: fits a 235 bed with 5 to spare all round")
+        t = s.copy(); t.rotate(V(0, 0, 0), V(0, 1, 0) if b is hoop else V(0, 0, 1), 45); t = t.optimalBoundingBox(False)      # the hoop lies diagonally on the bed
+        w = max(t.XLength, t.YLength if b is base else t.ZLength); check(w <= 225, f"{b.Label}: turned 45 degrees it takes {w:.0f} x {w:.0f}, a 235 bed with 5 to spare all round")
     plain = lambda b: (lambda q: (q.importBrepFromString(b.Shape.exportBrepToString()), q)[1])(Part.Shape()).Solids[0]     # without the history's names
     h, a = plain(hoop), plain(base); g = standins()
     # the slot's rounded corners and the cord meet the hoop as it is printed: with 0.5 off the edges of its front and back
@@ -244,11 +253,11 @@ def main():
            "screws": (.6, .6, .6), "nuts": (.6, .6, .6), "counter": (.45, .42, .38), "wall": (.16, .24, .25)}
     bk = {n: {"material": "Steel" if n in ("screws", "nuts") else "PETG", "color": col[n], "labels": [n]} for n in shp}; bk["glass"]["transparency"] = 0.8
     pl = ["glass", "soil", "cord", "vines", "pearls"]; room = ["counter", "wall"]
-    vw = [{"name": "in_place", "pos": (260, -640, 300), "look": (0, 0, 112), "lens_mm": 85, "ev": -2.0},
-          {"name": "front", "pos": (0, -760, 150), "look": (0, 0, 115), "lens_mm": 95, "ev": -2.0},
+    vw = [{"name": "in_place", "pos": (260, -640, 300), "look": (0, 0, 128), "lens_mm": 78, "ev": -2.0},
+          {"name": "front", "pos": (0, -760, 150), "look": (0, 0, 128), "lens_mm": 88, "ev": -2.0},
           {"name": "side", "pos": (700, -120, 180), "look": (0, 0, 112), "lens_mm": 65, "hide": ["wall"]},
           {"name": "alone", "pos": (-330, -560, 360), "look": (0, 0, 105), "lens_mm": 60, "hide": pl},
-          {"name": "hook", "pos": (70, -230, 235), "look": (0, 0, 195), "lens_mm": 60, "ev": -2.0},
+          {"name": "hook", "pos": (70, -230, 262), "look": (0, 0, 222), "lens_mm": 60, "ev": -2.0},
           {"name": "under", "pos": (150, -420, -330), "look": (0, 0, 60), "lens_mm": 55, "hide": pl + room}]
     json.dump({"model": "stand", "buckets": bk, "lights": [], "camera": None, "views": vw}, open(r + "/scene.json", "w"))
 
