@@ -60,6 +60,42 @@
         2.2
       ],
       "why": "the screw's head sits on this roof: it closes in two steps of one layer, so no cone is needed"
+    },
+    {
+      "rule": "bore",
+      "at": [
+        -47.56,
+        -47.56,
+        1.0
+      ],
+      "why": "dimple for a stick-on foot, 5 layers deep: its roof is a short bridge that the foot hides, and 3.0 of floor stays above it"
+    },
+    {
+      "rule": "bore",
+      "at": [
+        -47.56,
+        47.56,
+        1.0
+      ],
+      "why": "dimple for a stick-on foot, 5 layers deep: its roof is a short bridge that the foot hides, and 3.0 of floor stays above it"
+    },
+    {
+      "rule": "bore",
+      "at": [
+        47.56,
+        -47.56,
+        1.0
+      ],
+      "why": "dimple for a stick-on foot, 5 layers deep: its roof is a short bridge that the foot hides, and 3.0 of floor stays above it"
+    },
+    {
+      "rule": "bore",
+      "at": [
+        47.56,
+        47.56,
+        1.0
+      ],
+      "why": "dimple for a stick-on foot, 5 layers deep: its roof is a short bridge that the foot hides, and 3.0 of floor stays above it"
     }
   ]
 }
