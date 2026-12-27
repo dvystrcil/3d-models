@@ -1,0 +1,17 @@
+{
+  "up": [0, 0, 1],
+  "why_up": "as used: the ring, the arm and the pad all start on the bed, and the post stands on them, so nothing overhangs",
+  "loads": [
+    {"what": "a knock on the hose bends the post at its root, about 2 Nm at worst", "stretch": [0, 0, 1],
+     "accepted": "it crosses the layers, but on a 24 mm round post: about 4 MPa by hand calculation if only 3 wall lines carry it"},
+    {"what": "the same knock bends the arm between the post and the ring", "stretch": [0, 1, 0]},
+    {"what": "the socket pushes the ring open", "stretch": [0, 1, 0]}
+  ],
+  "fits": [
+    {"what": "the hose over the post", "clearance": 1.0, "why": "a close sleeve; 1.5 each side was too loose for the owner. The test print has 23.5, 24 and 24.5"},
+    {"what": "the ring over the stand's socket", "clearance": 0.6, "why": "drops on by hand: 0.3 each side"},
+    {"what": "the saddle against the cup", "clearance": 0.4, "why": "only stops the ring turning"}
+  ],
+  "top_chamfer": "none",
+  "exceptions": []
+}
