@@ -1,10 +1,10 @@
 # Hanging stand for a glass teardrop terrarium
 
-> **Draft.** The first version is printed and in use. The thin hook, its break-off support and the dimples for feet came after it, and
-> **haven't been printed yet**.
+> **Draft.** The first version is printed and in use; the base hasn't changed since. The thin hook and its break-off support came after it,
+> and **haven't been printed yet**.
 
 A hoop in the shape of the glass, a double teardrop, with a hook, on a round base that is also a drip tray. The glass hangs in the middle of the base, so its weight
-can't tip the stand. 260 mm high on its feet, 150 mm across. **Licence:** [CC BY-NC 4.0](LICENSE). My own design.
+can't tip the stand. 258 mm high, 150 mm across. **Licence:** [CC BY-NC 4.0](LICENSE). My own design.
 
 ## Measure first
 
@@ -14,13 +14,11 @@ can't tip the stand. 260 mm high on its feet, 150 mm across. **Licence:** [CC BY
 | Glass, height with its ring | 170 mm | a second photo, with the lower tip in view |
 | Glass, depth and weight | as deep as wide, 0.5 kg | **assumed** |
 | Cord or chain | up to 4 mm thick | **assumed** |
-| Stick-on feet | 10 mm across, 3 mm high | **assumed**, a common size: change `DIMPLE_RAD` for others |
 
 ## Parts
 
 - Hoop and base, printed (PETG): about 122 g together.
 - 2 M3x16 button-head screws (ISO 7380) and 2 M3 nuts (ISO 4032), stainless for a bathroom.
-- 4 stick-on silicone feet, 10 mm across and about 3 mm high.
 - The glass's own cord or a fine chain, in a loop about 53 mm round (plus the knot).
 
 ## Printing
@@ -42,15 +40,13 @@ empty layer below the hook. Take it out before you hang anything:
 1. Push a nut into each pocket in the back of the hoop's foot.
 2. Put the foot into the slot in the base.
 3. Put the screws in from below, and tighten them.
-4. Stick a foot into each of the four dimples under the base.
-5. Put the cord or chain in a loop through the glass's ring.
-6. Hang the loop on the hook.
+4. Put the cord or chain in a loop through the glass's ring.
+5. Hang the loop on the hook.
 
 The nuts can't fall out once the foot is in the slot.
 
-**The feet are a trade.** They stop the stand sliding and marking the counter, but it then tips over the line between two feet and not over
-the base's edge: at about 29 degrees instead of 42, or a push of about 1.1 N at the top instead of 1.8 N (calculated, with the glass on).
-Leave them off where it may get knocked.
+**Stick-on feet are optional.** There are no dimples for them, because each would print as a bridge. Put them as close to the base's edge as
+they go: the stand then tips over the line between two feet and not over the edge, so it tips more easily.
 
 ## Build it
 

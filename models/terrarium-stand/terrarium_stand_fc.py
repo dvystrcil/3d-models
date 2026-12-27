@@ -1,7 +1,7 @@
 # Hanging stand for a glass teardrop terrarium: a double-teardrop hoop with a hook, on a round base that is also a drip tray.
-# Two printed parts, two M3x16 screws, two M3 nuts, four stick-on silicone feet. Licence: CC BY-NC 4.0.
+# Two printed parts, two M3x16 screws, two M3 nuts. Licence: CC BY-NC 4.0.
 #
-# Frame: as it stands. X = left-right, Y = towards the back, Z = up; Z 0 = underside of the base (the counter is lower by what the feet stick out); the hoop lies in the XZ plane.
+# Frame: as it stands. X = left-right, Y = towards the back, Z = up; Z 0 = the counter; the hoop lies in the XZ plane.
 # Print: the hoop lies on its front (-Y on the bed), the base as it stands. The hook is thinner than the hoop and in its middle, so that the cord
 #   hangs in the stand's middle: it is off the bed. Its neck slopes out from the hoop's band at 60 degrees (built up); under the J itself stands a
 #   break-off support (sizes and check: vt350's builtin_support.py), because material there would close the hook.
@@ -30,7 +30,6 @@ def check(ok, m):
 
 GLASS_W, GLASS_H, VINES, CORD, GLASS_KG = 81.0, 170.0, 0.0, 2.6, 0.5
 GLASS_BELLY = 79.0                                              # its widest place, above its lower tip
-PAD_D, PAD_T = 10.0, 3.0                                        # stick-on silicone feet: a common size, NOT measured. Other feet: change DIMPLE_RAD
 
 PARAMS = {
     "HOOP_T": (14.0, "hoop thickness, front to back: 70 layers"),
@@ -67,9 +66,6 @@ PARAMS = {
     "SLOT_GAP": (0.2, "room round the foot, each side: it drops in by hand, the screws pull it down"),
     "HEAD_RAD": (3.2, "recess for the screw's head, 5.7 + 0.7"),
     "HEAD_DEEP": (2.2, "depth of that recess: head 1.65 + 0.55, so it never touches the counter"),
-    "DIMPLE_RAD": (5.3, "dimple for a stick-on foot: 10 across + 0.6"),
-    "DIMPLE_DEEP": (1.0, "depth of that dimple, 5 layers: it holds the foot in place, 3 of floor stays above it"),
-    "DIMPLE_AT": (47.56, "middle of each foot, left-right and front-back: leaves 6 whole lines of wall to the base's edge"),
     **bs.rows(PROF),
     "HOOK_FIN": (1.2, "wall of the hook's support: 3 lines, one under each of the hook's own three"),
 }
@@ -189,7 +185,6 @@ def build_base(doc, P):
         for s_, side in ((-1, "Left"), (1, "Right")):
             k = rect(b, f"Head{n}{side}Sketch", flat(0), P.SCREW_X * s_ - P.SCREW_RAD, P.SCREW_X * s_ + P.SCREW_RAD, -half, half)
             pd.pocket(b, k, P.HEAD_DEEP + up, reversed=True, name=f"Head{n}{side}")
-    f = P.DIMPLE_AT; pd.pocket(b, pd.circles(b, "DimpleSketch", flat(0), [(f, f), (f * -1, f), (f * -1, f * -1), (f, f * -1)], P.DIMPLE_RAD), P.DIMPLE_DEEP, reversed=True, name="FootDimples")
     doc.recompute(); return b
 
 def cyl(r, z0, z1, x=0, y=0): return Part.makeCylinder(r, z1 - z0, V(x, y, z0))
@@ -234,7 +229,6 @@ def standins():
     g["screws"] = Part.makeCompound([cyl(2.85, hd - 1.65, hd, s * sx).fuse(cyl(1.5, hd, hd + 16, s * sx)) for s in (-1, 1)])
     hexa = lambda x, z: Part.Face(Part.makePolygon([V(x + 3.175 * math.sin(math.radians(60 * i)), 3.175 * math.cos(math.radians(60 * i)), z) for i in range(7)])).extrude(V(0, 0, 2.4))
     g["nuts"] = Part.makeCompound([hexa(s * sx, PARAMS["NUT_Z"][0] + 0.02) for s in (-1, 1)])
-    f, dd = PARAMS["DIMPLE_AT"][0], PARAMS["DIMPLE_DEEP"][0]; g["feet"] = Part.makeCompound([cyl(PAD_D / 2, dd - PAD_T, dd, a * f, c * f) for a in (-1, 1) for c in (-1, 1)])
     return g
 
 def main():
@@ -258,9 +252,6 @@ def main():
         w = max(t.XLength, t.YLength if b is base else t.ZLength); check(w <= 225, f"{b.Label}: turned 45 degrees it takes {w:.0f} x {w:.0f}, a 235 bed with 5 to spare all round")
     plain = lambda b: (lambda q: (q.importBrepFromString(b.Shape.exportBrepToString()), q)[1])(Part.Shape()).Solids[0]     # without the history's names
     h, a = plain(hoop), plain(base); g = standins()
-    up = PAD_T - p["DIMPLE_DEEP"]; check(up >= 1, f"the feet stick out {up:.1f}: the stand is {p['HOOP_TOP'] + up:.0f} high on them")
-    ring = p["BASE_RAD"] - 0.5 - math.hypot(p["DIMPLE_AT"], p["DIMPLE_AT"]) - p["DIMPLE_RAD"]; check(ring >= 1.7, f"{ring:.1f} of wall between a dimple and the base's edge (want 4 lines)")
-    check(p["TRAY_FLOOR"] - p["DIMPLE_DEEP"] >= 2, f"{p['TRAY_FLOOR'] - p['DIMPLE_DEEP']:.1f} of floor above the dimples, so the tray stays tight")
     # the slot's rounded corners and the cord meet the hoop as it is printed: with 0.5 off the edges of its front and back
     h = printchamfer.chamfer(h, V(0, 1, 0), bottom=0.5, top=0.5, step=0.2, exact=True)[0].Solids[0]; seat, top, low = heights(); env = g["glass_envelope"]
     lie = lambda s: (lambda c: (c.transformShape(FreeCAD.Placement(V(0, 0, p["HOOP_T"] / 2), FreeCAD.Rotation()).multiply(LIE).toMatrix()), c)[1])(s.copy())
@@ -270,21 +261,21 @@ def main():
     m = MeshPart.meshFromShape(Shape=Part.makeCompound(ss), LinearDeflection=0.02, AngularDeflection=0.1); q = pr.optimalBoundingBox(False)
     m.translate(-(q.XMin + q.XMax) / 2, -(q.YMin + q.YMax) / 2, 0); m.write(OUT + "/terrarium_stand-Hoop-supports.stl")        # in the place of partchain.sh's Hoop STL
     check(h.common(a).Volume < 0.01, "the foot sits in the slot without overlap"); check(abs(h.BoundBox.ZMin - p["FOOT_Z"]) < 1e-6, "the foot rests on the slot's floor")
-    for n in ("glass", "cord", "pearls", "vines", "screws", "nuts", "feet"):
+    for n in ("glass", "cord", "pearls", "vines", "screws", "nuts"):
         v = g[n].common(h).Volume + g[n].common(a).Volume; check(v < 0.05, f"{n} clear of the stand ({v:.2f} mm3; nearest {min(g[n].distToShape(h)[0], g[n].distToShape(a)[0]):.2f})")
     side = env.distToShape(h.common(Part.makeBox(300, 300, seat - 45, V(-150, -150, 0))))[0]
     check(side >= 12, f"room for the glass, sides and below: {side:.1f} (want 12)")
-    under = low - (p["HOOP_LOW"] + p["BAND"]); check(under >= 15, f"glass hangs {under:.1f} above the hoop's inside, {low + up:.1f} above the counter")
+    under = low - (p["HOOP_LOW"] + p["BAND"]); check(under >= 15, f"glass hangs {under:.1f} above the hoop's inside, {low:.1f} above the counter")
     check(low - VINES > p["TRAY_FLOOR"], f"today's vines end {low - VINES - p['TRAY_FLOOR']:.1f} above the tray")
     # the cord goes on over the tip: a ball as thick as the thickest cord must pass from outside the tip, over it, into the bend
     for x, z in ((p["HOOK_IN"] + p["HOOK_BAR"] / 2, p["HOOK_Z"] + p["HOOK_LIP"] + p["HOOK_BAR"] / 2 + 2.3), (p["HOOK_IN"] + p["HOOK_BAR"] + 2.3, p["HOOK_Z"]), (0, seat + 2.1)):
         v = h.common(Part.makeSphere(2.0, V(x, 0, z))).Volume; check(v < 0.01, f"a 4 mm cord passes at x {x:.1f}, z {z:.1f}")
-    # tipping: everything's weight acts on the middle line, so the narrowest support is the line between two feet, taken through their middles
-    kg = lambda s, fill: s.Volume * fill * 1.27e-6; arm = p["DIMPLE_AT"]
+    # tipping: everything's weight acts on the middle line, so the narrowest support is the base's radius (less its chamfer)
+    kg = lambda s, fill: s.Volume * fill * 1.27e-6; arm = p["BASE_RAD"] - 0.5
     mh, mb = kg(h, .45), kg(a, .5); W = mh + mb + GLASS_KG
-    zg = (mh * h.CenterOfMass.z + mb * a.CenterOfMass.z + GLASS_KG * (low + 45)) / W + up
-    push = W * 9.81 * arm / (p["HOOP_TOP"] + up); deg = math.degrees(math.atan(arm / zg)); check(deg >= 25, f"tips at {deg:.0f} degrees, centre of mass {zg:.0f} up; a push of {push:.1f} N at the top")
-    e = (W - GLASS_KG) * 9.81 * arm / (p["HOOP_TOP"] + up); log(f"info  empty stand: {W - GLASS_KG:.2f} kg, a push of {e:.1f} N at the top tips it")
+    zg = (mh * h.CenterOfMass.z + mb * a.CenterOfMass.z + GLASS_KG * (low + 45)) / W
+    push = W * 9.81 * arm / p["HOOP_TOP"]; deg = math.degrees(math.atan(arm / zg)); check(deg >= 25, f"tips at {deg:.0f} degrees, centre of mass {zg:.0f} up; a push of {push:.1f} N at the top")
+    e = (W - GLASS_KG) * 9.81 * arm / p["HOOP_TOP"]; log(f"info  empty stand: {W - GLASS_KG:.2f} kg, a push of {e:.1f} N at the top tips it")
     # stress by hand, at 3 x the assumed weight on the hook and the tipping push on the hoop
     F = 3 * GLASS_KG * 9.81; bar, T, t = p["HOOK_BAR"], p["HOOP_T"], p["HOOK_T"]
     sh_ = F * (p["HOOK_IN"] + bar / 2) / (t * bar ** 2 / 6) + F / (t * bar); log(f"info  hook at 3 x {GLASS_KG} kg: {sh_:.1f} MPa, along the layers"); check(sh_ < 10, "the hook carries 3 x the glass with plenty to spare (PETG gives at about 45 MPa)")
@@ -302,11 +293,11 @@ def main():
     doc.recompute(); doc.saveAs(c + "/terrarium_stand.FCStd")
     for n in ("Hoop", "Base"): shutil.copy(f"{HERE}/terrarium_stand-{n}.print.json", c)
     r = OUT + "/render"; os.makedirs(r, exist_ok=True); del g["glass_envelope"]
-    g["counter"] = Part.makeBox(2400, 720, 20, V(-1200, -430, -20 - up)); g["wall"] = Part.makeBox(2400, 10, 1000, V(-1200, 290, 0))
+    g["counter"] = Part.makeBox(2400, 720, 20, V(-1200, -430, -20)); g["wall"] = Part.makeBox(2400, 10, 1000, V(-1200, 290, 0))
     shp = dict(g, hoop=h, base=a, supports=stood)
     for n, s in shp.items(): MeshPart.meshFromShape(Shape=s, LinearDeflection=0.05, AngularDeflection=0.12).write(f"{r}/{n}.stl")
     col = {"hoop": (.62, .58, .50), "base": (.62, .58, .50), "glass": (.85, .95, .95), "soil": (.05, .025, .012), "cord": (.05, .05, .05), "vines": (.12, .25, .04), "pearls": (.16, .42, .05),
-           "screws": (.6, .6, .6), "nuts": (.6, .6, .6), "feet": (.75, .78, .78), "supports": (.85, .35, .08), "counter": (.45, .42, .38), "wall": (.16, .24, .25)}
+           "screws": (.6, .6, .6), "nuts": (.6, .6, .6), "supports": (.85, .35, .08), "counter": (.45, .42, .38), "wall": (.16, .24, .25)}
     bk = {n: {"material": "Steel" if n in ("screws", "nuts") else "PETG", "color": col[n], "labels": [n]} for n in shp}; bk["glass"]["transparency"] = 0.8
     pl = ["glass", "soil", "cord", "vines", "pearls"]; room = ["counter", "wall"]
     vw = [{"name": "in_place", "pos": (260, -640, 300), "look": (0, 0, 128), "lens_mm": 78, "ev": -2.0, "hide": ["supports"]},
