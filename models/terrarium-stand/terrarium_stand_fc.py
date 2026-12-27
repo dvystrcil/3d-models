@@ -260,6 +260,12 @@ def main():
     stood = Part.makeCompound([plain(b) for b in sup])
     m = MeshPart.meshFromShape(Shape=Part.makeCompound(ss), LinearDeflection=0.02, AngularDeflection=0.1); q = pr.optimalBoundingBox(False)
     m.translate(-(q.XMin + q.XMax) / 2, -(q.YMin + q.YMax) / 2, 0); m.write(OUT + "/terrarium_stand-Hoop-supports.stl")        # in the place of partchain.sh's Hoop STL
+    # a small test print: the top of the hoop, with the same hook and support, and chamfers round its cut ends too
+    t = plain(hoop).common(Part.makeBox(300, 300, 300, V(-150, -150, p["HOOK_Z"] - p["HOOK_IN"] - p["HOOK_BAR"] - 7.5)))
+    t = lie(printchamfer.chamfer(t.Solids[0], V(0, 1, 0), bottom=0.5, top=0.5, step=0.2, exact=True)[0].Solids[0]); bad = bs.check(t, ss, PROF, out=(0, 0, -1)); q = t.optimalBoundingBox(False)
+    check(t.isValid() and len(t.Solids) == 1 and not bad, f"the hook's test piece: one valid solid, {q.XLength:.0f} x {q.YLength:.0f} x {q.ZLength:.0f}, with the same support under it {bad}")
+    m = MeshPart.meshFromShape(Shape=Part.makeCompound([t, *ss]), LinearDeflection=0.02, AngularDeflection=0.1); m.translate(-(q.XMin + q.XMax) / 2, -(q.YMin + q.YMax) / 2, 0)
+    m.write(OUT + "/terrarium_stand-Hook-test.stl")
     check(h.common(a).Volume < 0.01, "the foot sits in the slot without overlap"); check(abs(h.BoundBox.ZMin - p["FOOT_Z"]) < 1e-6, "the foot rests on the slot's floor")
     for n in ("glass", "cord", "pearls", "vines", "screws", "nuts"):
         v = g[n].common(h).Volume + g[n].common(a).Volume; check(v < 0.05, f"{n} clear of the stand ({v:.2f} mm3; nearest {min(g[n].distToShape(h)[0], g[n].distToShape(a)[0]):.2f})")

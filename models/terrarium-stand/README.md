@@ -35,6 +35,8 @@ empty layer below the hook. Take it out before you hang anything:
 2. Grip the support's foot with small needle-nose pliers.
 3. Pull it straight out.
 
+To try the support first, print `terrarium_stand-Hook-test.stl`: the top of the hoop with the same hook and support.
+
 ## Assembly
 
 1. Push a nut into each pocket in the back of the hoop's foot.
