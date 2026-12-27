@@ -1,0 +1,15 @@
+{
+  "up": [0, 1, 0],
+  "why_up": "flat on its front: the hoop and the hook are drawn whole in every layer, so the weight and any knock bend them along the layers",
+  "top_chamfer": "bed",
+  "loads": [
+    {"what": "the glass hangs on the hook, which bends open", "stretch": [0, 0, 1]},
+    {"what": "a knock from the front or back bends the hoop's two sides", "stretch": [0, 0, 1]},
+    {"what": "the screws pull the foot down into the base", "stretch": [0, 0, 1]}
+  ],
+  "fits": [
+    {"what": "the foot in the base's slot", "clearance": 0.2, "why": "each side; drops in by hand, and the screws pull it down on the floor"},
+    {"what": "M3 screws in their holes", "clearance": 0.4, "why": "free fit; the nut does the pulling"},
+    {"what": "M3 nuts in their pockets", "clearance": 0.3, "why": "pushed in by hand; the pocket's sides stop them turning"}
+  ]
+}

@@ -32,3 +32,9 @@ SPDX-License-Identifier = "CC-BY-NC-4.0"
 path = "models/dormzie-vacuum-stand/**"
 SPDX-FileCopyrightText = "2026 dvystrcil"
 SPDX-License-Identifier = "CC-BY-NC-4.0"
+
+[[annotations]]
+# My own design, made to hang a glass terrarium (the glass and plant in the pictures are simple stand-ins).
+path = "models/terrarium-stand/**"
+SPDX-FileCopyrightText = "2026 dvystrcil"
+SPDX-License-Identifier = "CC-BY-NC-4.0"
