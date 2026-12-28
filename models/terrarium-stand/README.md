@@ -1,10 +1,10 @@
 # Hanging stand for a glass teardrop terrarium
 
-> **Draft.** The first version is printed and in use; the base hasn't changed since. The thin hook and its break-off support came after it,
-> and **haven't been printed yet**.
+> **Draft.** The first version is printed and in use; the base hasn't changed since. The thinner hook came after it, and **hasn't been printed
+> in this place yet**.
 
-A hoop in the shape of the glass, a double teardrop, with a hook, on a round base that is also a drip tray. The glass hangs in the middle of the base, so its weight
-can't tip the stand. 258 mm high, 150 mm across. **Licence:** [CC BY-NC 4.0](LICENSE). My own design.
+A hoop in the shape of the glass, a double teardrop, with a hook, on a round base that is also a drip tray. The glass hangs over the base, 5 mm behind its middle, so its
+weight can't tip the stand. 258 mm high, 150 mm across. **Licence:** [CC BY-NC 4.0](LICENSE). My own design.
 
 ## Measure first
 
@@ -23,23 +23,16 @@ can't tip the stand. 258 mm high, 150 mm across. **Licence:** [CC BY-NC 4.0](LIC
 
 ## Printing
 
-The hoop is 250 mm long and fits a 235 mm bed only **diagonally**: print `terrarium_stand-Hoop-diagonal.stl`, which is already turned and
-has the hook's support in it.
-Both parts as their STL lies, 0.2 mm layers, automatic supports **off**. About 53 minutes for the hoop and 55 for the base (Orca,
-Neptune profile, 2026-12-26).
+The hoop is 250 mm long and fits a 235 mm bed only **diagonally**: print `terrarium_stand-Hoop-diagonal.stl`, which is already turned.
+Both parts as their STL lies, 0.2 mm layers, automatic supports **off**. About 51 minutes for the hoop and 55 for the base (Orca,
+Neptune profile, 2026-12-27).
 
-The hook is 4 mm thick and sits in the middle of the hoop's 14 mm, so it is off the bed. A break-off support holds it: a hollow J, one
-empty layer below the hook. Take it out before you hang anything:
-
-1. Turn the hoop over, so that the side that was on the bed faces you.
-2. Grip the support's foot with small needle-nose pliers.
-3. Pull it straight out.
-
-To try the support first, print `terrarium_stand-Hook-test.stl`: the top of the hoop with the same hook and support.
+The hook is 4 mm thick and flush with the hoop's back, which is the side on the bed. So it needs no support. In the middle of the hoop's 14 mm
+it would hang off the bed: in a test print, its first layer sank between the walls of a break-off support, and its free end curled up.
 
 ## Assembly
 
-1. Push a nut into each pocket in the back of the hoop's foot.
+1. Push a nut into each pocket in the front of the hoop's foot.
 2. Put the foot into the slot in the base.
 3. Put the screws in from below, and tighten them.
 4. Put the cord or chain in a loop through the glass's ring.
@@ -57,11 +50,9 @@ its `platform/freecad`). Output goes to `~/Documents/terrarium-stand` (`STAND_OU
 
 ```sh
 freecadcmd $PWD/terrarium_stand_fc.py
-~/Code/vt350/platform/chain/partchain.sh ~/Documents/terrarium-stand/chain/terrarium_stand.FCStd --out ~/Documents/terrarium-stand/print
-cd ~/Documents/terrarium-stand/print && python3 $OLDPWD/turn_hoop.py terrarium_stand-Hoop.stl ../terrarium_stand-Hoop-supports.stl terrarium_stand-Hoop-diagonal.stl
+~/Code/vt350/platform/chain/partchain.sh ~/Documents/terrarium-stand/terrarium_stand.FCStd --out ~/Documents/terrarium-stand/print
+cd ~/Documents/terrarium-stand/print && python3 $OLDPWD/turn_hoop.py terrarium_stand-Hoop.stl terrarium_stand-Hoop-diagonal.stl
 ```
-
-`chain/` holds a copy without the support, because `partchain.sh` checks every body as a part.
 
 The `.FCStd` is an editable history with a `Params` sheet. To check a file you edited by hand, set `STAND_FROM=<edited .FCStd>`.
 The `.print.json` files say how each part is printed and what pulls on it.
