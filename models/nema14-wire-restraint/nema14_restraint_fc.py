@@ -8,14 +8,14 @@
 #   Moons CSE14HRA1L410A: ears 43.83, body 36, 17.4 deep: retailer's listing (Oyostepper), NOT a Moons drawing
 #   XHP-4: collar 12.3 x 5.7, 7.75 long, 9.8 mated, shroud 7: JST eXH.pdf; collar 0.8 thick, body 10.7 wide: scaled off its drawing
 #   where along the motor the wires leave: estimated from a product photo
-# Run (FreeCAD 26.3; needs vt350's platform/freecad, PLATFORM_FREECAD to point elsewhere): see README.md here.
+# Run (FreeCAD 26.3; needs Print Preflight 0.8.0 or newer, PRINT_PREFLIGHT to point elsewhere): see README.md here.
 #   RESTRAINT_FROM=<edited .FCStd>  check an edited file instead of building from this script
 #   RESTRAINT_OUT=<dir>             where the output goes (default ~/Documents/nema14-wire-restraint; never into git)
 import os, sys, math, json, shutil, traceback
-sys.path.insert(0, os.environ.get("PLATFORM_FREECAD", os.path.expanduser("~/Code/vt350/platform/freecad")))
+sys.path.insert(0, os.environ.get("PRINT_PREFLIGHT", os.path.expanduser("~/Code/fc-print-preflight")))
 HERE = os.path.dirname(os.path.abspath(__file__))
 import FreeCAD, Part, MeshPart
-import paramdoc as pd
+from print_preflight.chain import paramdoc as pd
 V = FreeCAD.Vector
 OUT = os.environ.get("RESTRAINT_OUT", os.path.expanduser("~/Documents/nema14-wire-restraint"))
 os.makedirs(OUT, exist_ok=True)

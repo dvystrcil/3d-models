@@ -45,12 +45,13 @@ they go: the stand then tips over the line between two feet and not over the edg
 
 ## Build it
 
-Needs FreeCAD 26.3 and a checkout of [vt350](https://github.com/dvystrcil/vt350) at `~/Code/vt350` (or set `PLATFORM_FREECAD` to
-its `platform/freecad`). Output goes to `~/Documents/terrarium-stand` (`STAND_OUT` changes it).
+Needs FreeCAD 26.3 and a checkout of [Print Preflight](https://github.com/dvystrcil/fc-print-preflight) 0.8.0 or newer
+at `~/Code/fc-print-preflight` (or set `PRINT_PREFLIGHT` to it). Output goes to `~/Documents/terrarium-stand` (`STAND_OUT` changes it).
 
 ```sh
 freecadcmd $PWD/terrarium_stand_fc.py
-~/Code/vt350/platform/chain/partchain.sh ~/Documents/terrarium-stand/terrarium_stand.FCStd --out ~/Documents/terrarium-stand/print
+export PRINT_PROFILE=~/Code/vt350/cad/data/print-profile.json   # your printer's numbers; `partchain.sh` says how to make the file
+~/Code/fc-print-preflight/partchain.sh ~/Documents/terrarium-stand/terrarium_stand.FCStd --out ~/Documents/terrarium-stand/print
 cd ~/Documents/terrarium-stand/print && python3 $OLDPWD/turn_hoop.py terrarium_stand-Hoop.stl terrarium_stand-Hoop-diagonal.stl
 ```
 

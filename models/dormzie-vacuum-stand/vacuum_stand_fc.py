@@ -13,16 +13,15 @@
 # body's lower end; tool ends about 32. Total length 389 is the listing's. The owner then checked the fits against the real
 # vacuum, tools and cable (2026-12-25): all good, about 1.5 all round each tool.
 #
-# Run: freecadcmd $PWD/vacuum_stand_fc.py , then ~/Code/vt350/platform/chain/partchain.sh on the .FCStd it writes.
+# Run: freecadcmd $PWD/vacuum_stand_fc.py , then ~/Code/fc-print-preflight/partchain.sh (Print Preflight 0.8.0 or newer) on the .FCStd it writes.
 # Output: ~/Documents/dormzie-vacuum-stand (STAND_OUT). STAND_FROM=<edited .FCStd> checks a file edited by hand.
 # Frame: Z up, the bed and the desk at 0; the vacuum's axis at x = y = 0; the front (latch side) is -Y.
 import json, math, os, shutil, sys, traceback
 import FreeCAD, Part, MeshPart, Sketcher
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.environ.get("PLATFORM_FREECAD", os.path.expanduser("~/Code/vt350/platform/freecad")))
-import paramdoc as pd
-import printchamfer
+sys.path.insert(0, os.environ.get("PRINT_PREFLIGHT", os.path.expanduser("~/Code/fc-print-preflight")))
+from print_preflight.chain import paramdoc as pd, printchamfer
 
 V = FreeCAD.Vector
 OUT = os.environ.get("STAND_OUT", os.path.expanduser("~/Documents/dormzie-vacuum-stand")); os.makedirs(OUT, exist_ok=True)

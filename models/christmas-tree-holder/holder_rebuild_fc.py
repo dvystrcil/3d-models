@@ -19,7 +19,7 @@
 # (~0.6), the 1 mm rounds on the tongue and the top corner, a 1.4 mm tab floating 1.1 mm under the wall end (a stray
 # piece in the STL), and the foot's 0.28 mm gap under the beam (joined here).
 #
-# Run (FreeCAD 26.3, headless; needs vt350's platform/freecad, PLATFORM_FREECAD to point elsewhere):
+# Run (FreeCAD 26.3, headless; needs Print Preflight 0.8.0 or newer, PRINT_PREFLIGHT to point elsewhere):
 #   HOLDER_FROM=$PWD/christmas_tree_holder.FCStd freecadcmd $PWD/holder_rebuild_fc.py   # the usual run: check + export
 #   freecadcmd $PWD/holder_rebuild_fc.py                                                 # the original rebuild
 #   HOLDER_FROM=<edited .FCStd>   re-check an edited file instead of building: history, solid, exports (the edited
@@ -35,11 +35,9 @@
 # chamfer is baked onto the print STL only, outside the history, so the .FCStd stays editable.
 import os, sys, math
 
-PLATFORM = os.environ.get("PLATFORM_FREECAD", os.path.expanduser("~/Code/vt350/platform/freecad"))
-sys.path.insert(0, PLATFORM)
+sys.path.insert(0, os.environ.get("PRINT_PREFLIGHT", os.path.expanduser("~/Code/fc-print-preflight")))
 import FreeCAD, Part, Mesh, Sketcher
-import paramdoc as pd
-import printchamfer as pc
+from print_preflight.chain import paramdoc as pd, printchamfer as pc
 
 V = FreeCAD.Vector
 OUT_DIR = os.environ.get("HOLDER_OUT", os.path.expanduser("~/Documents/christmas-tree-holder"))

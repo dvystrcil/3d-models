@@ -13,8 +13,8 @@ model.
 | [`christmas_tree_holder.FCStd`](christmas_tree_holder.FCStd) | **The source.** A FreeCAD history: a `Params` sheet, 10 fully constrained sketches, PartDesign pads and pockets. Edit it in FreeCAD. |
 | [`holder_rebuild_fc.py`](holder_rebuild_fc.py) | Re-checks an edited file (every sketch constrained, every feature recomputes, one valid solid), then writes the STEP, the STL and the print-ready STL. Without `HOLDER_FROM` it builds the original history from scratch. |
 
-The script needs FreeCAD 26.3 and vt350's [`platform/freecad`](https://github.com/dvystrcil/vt350/tree/main/platform/freecad)
-(`paramdoc`, `printchamfer`). Set `PLATFORM_FREECAD` if that isn't at `~/Code/vt350/platform/freecad`.
+The script needs FreeCAD 26.3 and [Print Preflight](https://github.com/dvystrcil/fc-print-preflight) 0.8.0 or newer.
+Set `PRINT_PREFLIGHT` if its checkout isn't at `~/Code/fc-print-preflight`. The slice check at the end is vt350's, at `~/Code/vt350`.
 
 ```sh
 HOLDER_FROM=$PWD/christmas_tree_holder.FCStd freecadcmd $PWD/holder_rebuild_fc.py
