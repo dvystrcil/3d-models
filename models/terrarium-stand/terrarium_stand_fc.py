@@ -2,7 +2,8 @@
 # Two printed parts, two M3x16 screws, two M3 nuts. Licence: CC BY-NC 4.0.
 #
 # Frame: as it stands. X = left-right, Y = towards the back, Z = up; Z 0 = the counter; the hoop lies in the XZ plane.
-# Print: the hoop lies on its front (-Y on the bed), the base as it stands.
+# Print: the hoop lies on its back (+Y on the bed), the base as it stands. The hook is thinner than the hoop and flush with its back, so all of it
+#   starts on the bed. In the hoop's middle it hung off the bed: in a test print its first layer sank between the walls of a break-off support, and its free end curled up (2026-12-27).
 # Where the numbers come from: the owner's two photos of the glass on an inch cutting mat (2026-12-26). The second shows its lower tip:
 #   a double teardrop, 81 wide, 170 from the top of its ring to its lower tip, widest 79 above that tip; the vines end level with the
 #   tip. The glass lies above the mat, so it is really a little smaller.
@@ -40,6 +41,8 @@ PARAMS = {
     "HOOK_Z": (229.5, "middle of the hook's bend"),
     "HOOK_IN": (4.5, "inside of the hook's bend: a cord up to 4 thick with its knot beside it"),
     "HOOK_BAR": (5.5, "width of the hook's bar"),
+    "HOOK_T": (4.0, "hook thickness, front to back: 20 layers, flush with the hoop's back"),
+    "HOOK_NECK": (240.0, "the hook's root is as thick as the hoop down to here, then its front slopes back to HOOK_T"),
     "HOOK_LIP": (6.0, "the hook's tip rises this far above the middle of the bend"),
     "FOOT_X": (26.0, "half the foot's length"),
     "FOOT_TOP": (34.0, "the foot's block ends inside the hoop's band"),
@@ -86,8 +89,8 @@ def teardrop(b, name, r0, z0, r1, z1, r2, z2):
     return sk
 
 def hook(b, P):
-    """A J in the hoop's plane, its bend centred under the top, so the cord hangs on the stand's middle line."""
-    name = "HookSketch"; sk = pd._sketch(b, name, FRONT())
+    """A J on the hoop's back face, its bend centred under the top."""
+    sk = pd._sketch(b, "HookSketch", pd.frame(V(0, PARAMS["HOOP_T"][0] / 2, 0), V(1, 0, 0), V(0, 0, 1))); sk.setExpression(".Placement.Base.y", (P.HOOP_T / 2).expr)
     ro, ri = P.HOOK_IN + P.HOOK_BAR, P.HOOK_IN; zt, z0, zl = P.HOOP_TOP - P.BAND / 2, P.HOOK_Z, P.HOOK_Z + P.HOOK_LIP
     o, i, t, m, l = map(pd._v, (ro, ri, zt, z0, zl)); pi = math.pi
     L = lambda x0, y0, x1, y1: sk.addGeometry(Part.LineSegment(V(x0, y0, 0), V(x1, y1, 0)), False)
@@ -101,6 +104,18 @@ def hook(b, P):
     pd._distance(sk, "DistanceY", tip, 3, zl, "Hook_tip")
     pd._bind(sk, sk.addConstraint(C("Radius", out, o)), ro, "Hook_out"); pd._bind(sk, sk.addConstraint(C("Radius", inn, i)), ri, "Hook_in")
     return sk
+
+def neck(b, P):
+    """The hook's root, seen from the side: as thick as the hoop at the band, its front sloping back to the hook's thickness."""
+    sk = pd._sketch(b, "NeckSketch", pd.frame(V(-PARAMS["HOOK_IN"][0] - PARAMS["HOOK_BAR"][0], 0, 0), V(0, 1, 0), V(0, 0, 1)))
+    sk.setExpression(".Placement.Base.x", (P.HOOK_IN * -1 - P.HOOK_BAR).expr)
+    y, top, low = P.HOOP_T / 2, P.HOOP_TOP - P.BAND / 2, P.HOOK_NECK; front = y - P.HOOK_T; end = low - (P.HOOP_T - P.HOOK_T) * 0.57
+    pts = [(y * -1, top), (y * -1, low), (front, end), (y, end), (y, top)]; N = len(pts); v = [V(pd._v(a), pd._v(c), 0) for a, c in pts]
+    g = [sk.addGeometry(Part.LineSegment(v[i], v[(i + 1) % N]), False) for i in range(N)]
+    for i in range(N): sk.addConstraint(C("Coincident", g[i], 2, g[(i + 1) % N], 1))
+    for i, (a, c) in enumerate(pts): pd._distance(sk, "DistanceX", g[i], 1, a, f"Neck_y{i}"); pd._distance(sk, "DistanceY", g[i], 1, c, f"Neck_z{i}")
+    return sk
+
 
 def fillet(b, name, r, want):
     """Round the edges of the body so far that `want(edge, middle point)` picks."""
@@ -117,18 +132,18 @@ def build_hoop(doc, P):
     pd.pad(b, teardrop(b, "OutsideSketch", P.TIP_RAD, zl, P.BELLY_RAD, zb, P.TOP_RAD, zt), T, symmetric=True, name="Outside")
     pd.pad(b, rect(b, "FootSketch", FRONT(), -P.FOOT_X, P.FOOT_X, P.FOOT_Z, P.FOOT_TOP), T, symmetric=True, name="Foot")
     pd.pocket(b, teardrop(b, "InsideSketch", P.TIP_RAD - w, zl, P.BELLY_RAD - w, zb, P.TOP_RAD - w, zt), name="Inside")
-    pd.pad(b, hook(b, P), T, symmetric=True, name="Hook"); doc.recompute()
+    pd.pad(b, hook(b, P), P.HOOK_T, name="Hook"); pd.pad(b, neck(b, P), P.HOOK_BAR, name="Neck"); doc.recompute()
     alongy = lambda e: isinstance(e.Curve, Part.Line) and abs(e.tangentAt(e.FirstParameter).y) > 0.99
     fx, root = PARAMS["FOOT_X"][0], pd._v(P.HOOP_TOP - P.BAND)
     fillet(b, "FootRounds", 5.0, lambda e, m: alongy(e) and abs(abs(m.x) - fx) < 0.05 and m.z > PARAMS["HOOP_LOW"][0] + 3)
-    fillet(b, "HookRounds", 3.0, lambda e, m: alongy(e) and m.x < 0 and abs(m.x) < 11 and root - 8 < m.z < root + 0.01)
+    fillet(b, "HookRounds", 1.6, lambda e, m: alongy(e) and e.Length > 10 and m.x < 0 and abs(m.x) < 11 and root - 8 < m.z < root + 0.01)
     xs = [(-P.SCREW_X, 0.0), (P.SCREW_X, 0.0)]
     h = pd.circles(b, "ScrewSketch", flat(P.FOOT_Z), xs, P.SCREW_RAD); at_z(h, P.FOOT_Z)
     pd.pocket(b, h, P.SCREW_END - P.FOOT_Z, reversed=True, name="ScrewHoles")
     for s, n in ((-1, "Left"), (1, "Right")):
-        pl = pd.frame(V(0, PARAMS["HOOP_T"][0] / 2, 0), V(-1, 0, 0), V(0, 0, 1))       # on the back, normal +Y
-        x = P.SCREW_X * -s; k = rect(b, f"Nut{n}Sketch", pl, x - P.NUT_W / 2, x + P.NUT_W / 2, P.NUT_Z, P.NUT_Z + P.NUT_T)
-        k.setExpression(".Placement.Base.y", (T / 2).expr); pd.pocket(b, k, T / 2 + P.NUT_DEEP, name=f"NutPocket{n}")
+        pl = pd.frame(V(0, PARAMS["HOOP_T"][0] / -2, 0), V(1, 0, 0), V(0, 0, 1))       # on the front, normal -Y: open upwards in the print
+        x = P.SCREW_X * s; k = rect(b, f"Nut{n}Sketch", pl, x - P.NUT_W / 2, x + P.NUT_W / 2, P.NUT_Z, P.NUT_Z + P.NUT_T)
+        k.setExpression(".Placement.Base.y", (T / -2).expr); pd.pocket(b, k, T / 2 + P.NUT_DEEP, name=f"NutPocket{n}")
     doc.recompute(); return b
 
 def build_base(doc, P):
@@ -162,6 +177,8 @@ def heights():
     seat = PARAMS["HOOK_Z"][0] - PARAMS["HOOK_IN"][0]; top = seat - PARAMS["HOOK_BAR"][0] - 8.0
     return seat, top, top - GLASS_H                               # cord seat, top of the glass's ring, bottom of the glass
 
+def hang(): return (PARAMS["HOOP_T"][0] - PARAMS["HOOK_T"][0]) / 2          # the hook's middle is this far behind the hoop's
+
 def standins():
     """The glass, plant, cord, screws and nuts, for the checks and pictures."""
     seat, top, low = heights(); R = GLASS_W / 2; g = {}; zc = low + GLASS_BELLY
@@ -177,9 +194,9 @@ def standins():
     g["glass"] = outer.cut(inner).cut(mouth).fuse(ring); g["glass_envelope"] = outer.fuse(ring)
     fill = inner.common(Part.makeBox(200, 200, 44, V(-100, -100, low - 0.1))).cut(mouth)
     pl = FreeCAD.Placement(V(0, 0, 0), FreeCAD.Rotation(V(1, 0, 0), 8)); g["soil"] = fill
-    hy = PARAMS["HOOP_T"][0] / 2 + CORD / 2 + 1.3; zr = top - 3.8 - CORD / 2 - 0.05; zs = seat + CORD / 2 + 0.6
-    g["cord"] = pipe([(0, 0, zs), (0, hy - 2.2, zs), (0, hy, zs - 2.4), (0, hy, seat - 7), (0, 5.2, zr + 6), (0, 3.0, zr + .8), (0, 0, zr),
-                      (0, -3.0, zr + .8), (0, -5.2, zr + 6), (0, -hy, seat - 7), (0, -hy, zs - 2.4), (0, -hy + 2.2, zs)], CORD / 2, True)
+    hy = PARAMS["HOOK_T"][0] / 2 + CORD / 2 + 1.3; zr = top - 3.8 - CORD / 2 - 0.05; zs = seat + CORD / 2 + 0.6
+    g["cord"] = pipe([(0, 0, zs), (0, hy - 2.2, zs), (0, hy, zs - 2.4), (0, hy, seat - 7), (0, min(hy, 5.2), zr + 6), (0, 3.0, zr + .8), (0, 0, zr),
+                      (0, -3.0, zr + .8), (0, -min(hy, 5.2), zr + 6), (0, -hy, seat - 7), (0, -hy, zs - 2.4), (0, -hy + 2.2, zs)], CORD / 2, True)
     vines, beads = [], []; fy = -31.0
     for n, (x, y0, dz) in enumerate(((-17, fy, 32), (-6, fy - 2, 46), (5, fy - 2, 40), (15, fy, 25))):
         z0 = low + 46; end = max(z0 - dz, low - VINES)
@@ -191,6 +208,7 @@ def standins():
     for x, y, rr in ((-20, 2, 5), (-8, 10, 4.5), (4, 0, 5), (17, 8, 4.6), (12, -12, 4.2), (-14, -12, 4.5), (0, -20, 4.8)): beads.append(Part.makeSphere(rr, V(x, y, low + 47)))
     g["vines"] = Part.makeCompound(vines); g["pearls"] = Part.makeCompound(beads)
     sx, hd = PARAMS["SCREW_X"][0], PARAMS["HEAD_DEEP"][0]
+    for n in g: g[n].translate(V(0, hang(), 0))                    # what hangs, hangs in line with the hook, behind the hoop's middle
     g["screws"] = Part.makeCompound([cyl(2.85, hd - 1.65, hd, s * sx).fuse(cyl(1.5, hd, hd + 16, s * sx)) for s in (-1, 1)])
     hexa = lambda x, z: Part.Face(Part.makePolygon([V(x + 3.175 * math.sin(math.radians(60 * i)), 3.175 * math.cos(math.radians(60 * i)), z) for i in range(7)])).extrude(V(0, 0, 2.4))
     g["nuts"] = Part.makeCompound([hexa(s * sx, PARAMS["NUT_Z"][0] + 0.02) for s in (-1, 1)])
@@ -218,6 +236,9 @@ def main():
     h, a = plain(hoop), plain(base); g = standins()
     # the slot's rounded corners and the cord meet the hoop as it is printed: with 0.5 off the edges of its front and back
     h = printchamfer.chamfer(h, V(0, 1, 0), bottom=0.5, top=0.5, step=0.2, exact=True)[0].Solids[0]; seat, top, low = heights(); env = g["glass_envelope"]
+    # the whole hook starts on the bed, its back on the hoop's back: just above the bed chamfer it is as big as in its middle
+    J = Part.makeBox(22, 100, 16, V(-11, -50, p["HOOK_Z"] - 10.5)); area = lambda y: sum(Part.Face(w).Area for w in h.common(J).slice(V(0, 1, 0), y))
+    on, all_ = area(p["HOOP_T"] / 2 - 0.6), max(area(y / 2 + 0.1) for y in range(-13, 13)); check(all_ > 50 and abs(on - all_) < 0.5, f"the hook prints flat on the bed, no support: {on:.0f} of its {all_:.0f} mm2 start there")
     check(h.common(a).Volume < 0.01, "the foot sits in the slot without overlap"); check(abs(h.BoundBox.ZMin - p["FOOT_Z"]) < 1e-6, "the foot rests on the slot's floor")
     for n in ("glass", "cord", "pearls", "vines", "screws", "nuts"):
         v = g[n].common(h).Volume + g[n].common(a).Volume; check(v < 0.05, f"{n} clear of the stand ({v:.2f} mm3; nearest {min(g[n].distToShape(h)[0], g[n].distToShape(a)[0]):.2f})")
@@ -227,16 +248,16 @@ def main():
     check(low - VINES > p["TRAY_FLOOR"], f"today's vines end {low - VINES - p['TRAY_FLOOR']:.1f} above the tray")
     # the cord goes on over the tip: a ball as thick as the thickest cord must pass from outside the tip, over it, into the bend
     for x, z in ((p["HOOK_IN"] + p["HOOK_BAR"] / 2, p["HOOK_Z"] + p["HOOK_LIP"] + p["HOOK_BAR"] / 2 + 2.3), (p["HOOK_IN"] + p["HOOK_BAR"] + 2.3, p["HOOK_Z"]), (0, seat + 2.1)):
-        v = h.common(Part.makeSphere(2.0, V(x, 0, z))).Volume; check(v < 0.01, f"a 4 mm cord passes at x {x:.1f}, z {z:.1f}")
-    # tipping: everything's weight acts on the middle line, so the narrowest support is the base's radius (less its chamfer)
-    kg = lambda s, fill: s.Volume * fill * 1.27e-6; arm = p["BASE_RAD"] - 0.5
-    mh, mb = kg(h, .45), kg(a, .5); W = mh + mb + GLASS_KG
+        v = h.common(Part.makeSphere(2.0, V(x, hang(), z))).Volume; check(v < 0.01, f"a 4 mm cord passes at x {x:.1f}, z {z:.1f}")
+    # tipping: the glass hangs behind the middle, so the way out over the back is the shortest
+    kg = lambda s, fill: s.Volume * fill * 1.27e-6
+    mh, mb = kg(h, .45), kg(a, .5); W = mh + mb + GLASS_KG; back = (mh * h.CenterOfMass.y + mb * a.CenterOfMass.y + GLASS_KG * hang()) / W; arm = p["BASE_RAD"] - 0.5 - back
     zg = (mh * h.CenterOfMass.z + mb * a.CenterOfMass.z + GLASS_KG * (low + 45)) / W
-    push = W * 9.81 * arm / p["HOOP_TOP"]; deg = math.degrees(math.atan(arm / zg)); check(deg >= 25, f"tips at {deg:.0f} degrees, centre of mass {zg:.0f} up; a push of {push:.1f} N at the top")
+    push = W * 9.81 * arm / p["HOOP_TOP"]; deg = math.degrees(math.atan(arm / zg)); check(deg >= 25, f"tips at {deg:.0f} degrees, centre of mass {zg:.0f} up and {back:.1f} behind the middle; a push of {push:.1f} N at the top")
     e = (W - GLASS_KG) * 9.81 * arm / p["HOOP_TOP"]; log(f"info  empty stand: {W - GLASS_KG:.2f} kg, a push of {e:.1f} N at the top tips it")
     # stress by hand, at 3 x the assumed weight on the hook and the tipping push on the hoop
-    F = 3 * GLASS_KG * 9.81; bar, T = p["HOOK_BAR"], p["HOOP_T"]
-    sh_ = F * (p["HOOK_IN"] + bar / 2) / (T * bar ** 2 / 6) + F / (T * bar); log(f"info  hook at 3 x {GLASS_KG} kg: {sh_:.1f} MPa, along the layers")
+    F = 3 * GLASS_KG * 9.81; bar, T, t = p["HOOK_BAR"], p["HOOP_T"], p["HOOK_T"]
+    sh_ = F * (p["HOOK_IN"] + bar / 2) / (t * bar ** 2 / 6) + F / (t * bar); log(f"info  hook at 3 x {GLASS_KG} kg: {sh_:.1f} MPa, along the layers"); check(sh_ < 10, "the hook carries 3 x the glass with plenty to spare (PETG gives at about 45 MPa)")
     M = push * (p["HOOP_TOP"] - p["BOSS_TOP"]); wall = p["BOSS_Y"] - T / 2 - p["SLOT_GAP"]; Fw = M / 6.7
     log(f"info  hoop pushed until it tips: {M / (2 * p['BAND'] * T ** 2 / 6):.1f} MPa along the layers; base's slot wall {Fw * 6.7 / (2 * p['FOOT_X'] * wall ** 2 / 6):.1f} MPa across them")
     check(abs((p["HEAD_DEEP"] + 16) - (p["NUT_Z"] + 2.42)) > 1 and p["HEAD_DEEP"] + 16 < p["SCREW_END"] - 1, "M3x16 goes right through the nut and doesn't bottom out")
@@ -257,7 +278,7 @@ def main():
           {"name": "front", "pos": (0, -760, 150), "look": (0, 0, 128), "lens_mm": 88, "ev": -2.0},
           {"name": "side", "pos": (700, -120, 180), "look": (0, 0, 112), "lens_mm": 65, "hide": ["wall"]},
           {"name": "alone", "pos": (-330, -560, 360), "look": (0, 0, 105), "lens_mm": 60, "hide": pl},
-          {"name": "hook", "pos": (70, -230, 262), "look": (0, 0, 222), "lens_mm": 60, "ev": -2.0},
+          {"name": "hook", "pos": (120, -200, 262), "look": (0, 0, 232), "lens_mm": 75, "ev": -2.0},
           {"name": "under", "pos": (150, -420, -330), "look": (0, 0, 60), "lens_mm": 55, "hide": pl + room}]
     json.dump({"model": "stand", "buckets": bk, "lights": [], "camera": None, "views": vw}, open(r + "/scene.json", "w"))
 
