@@ -7,14 +7,14 @@
 #   the way in is 6.82 wide, then a hex 5.82 across flats for 3.1; the lip is 11.6 deep at most, so a seated magnet's back is 8.6 deep
 #   the keyslot: 2.0 deep, 4.5 wide, and a round 7.3 wide to get in by, its centre 6.0 from the magnet's axis at every hook
 #   beside a hole the dock stands up to 14.6 above the pad's face, no nearer than 14.98 to the axis
-# Run (FreeCAD 26.3; needs vt350's platform/freecad, PLATFORM_FREECAD to point elsewhere): see README.md here.
+# Run (FreeCAD 26.3; needs Print Preflight 0.8.0 or newer, PRINT_PREFLIGHT to point elsewhere): see README.md here.
 #   PRESS_FROM=<dir>    check the edited .FCStd files in that folder instead of building from this script
 #   PRESS_OUT=<dir>     where the output goes (default ~/Documents/magnet-press; never into git)
 #   PRESS_DOCKS=<dir>   slot1-fixed.step .. slot5-fixed.step: also try the tool at every hole of the real docks
 import os, sys, math, traceback, zipfile
-sys.path.insert(0, os.environ.get("PLATFORM_FREECAD", os.path.expanduser("~/Code/vt350/platform/freecad")))
+sys.path.insert(0, os.environ.get("PRINT_PREFLIGHT", os.path.expanduser("~/Code/fc-print-preflight")))
 import FreeCAD, Part, Sketcher
-import paramdoc as pd
+from print_preflight.chain import paramdoc as pd
 V = FreeCAD.Vector
 OUT = os.environ.get("PRESS_OUT", os.path.expanduser("~/Documents/magnet-press")); os.makedirs(OUT, exist_ok=True)
 FROM, DOCKS = os.environ.get("PRESS_FROM"), os.environ.get("PRESS_DOCKS")

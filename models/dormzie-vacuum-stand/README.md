@@ -27,11 +27,13 @@ The vacuum stands nose down in a cup, with sockets for the brush, the wide head 
 
 ## Build and print
 
-Needs FreeCAD 26.3 and a checkout of [vt350](https://github.com/dvystrcil/vt350) at `~/Code/vt350`.
+Needs FreeCAD 26.3 and a checkout of [Print Preflight](https://github.com/dvystrcil/fc-print-preflight) 0.8.0 or newer
+at `~/Code/fc-print-preflight`.
 
 ```sh
 freecadcmd $PWD/vacuum_stand_fc.py
-~/Code/vt350/platform/chain/partchain.sh ~/Documents/dormzie-vacuum-stand/vacuum_stand.FCStd   # chamfers, checks, STL
+export PRINT_PROFILE=~/Code/vt350/cad/data/print-profile.json   # your printer's numbers; `partchain.sh` says how to make the file
+~/Code/fc-print-preflight/partchain.sh ~/Documents/dormzie-vacuum-stand/vacuum_stand.FCStd   # chamfers, checks, STL
 xvfb-run -a <FreeCAD> $PWD/vacuum_stand_assembly_fc.py   # the viewer's file; needs FreeCAD's window for the colours
 ```
 

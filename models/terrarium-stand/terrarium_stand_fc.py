@@ -8,15 +8,15 @@
 #   a double teardrop, 81 wide, 170 from the top of its ring to its lower tip, widest 79 above that tip; the vines end level with the
 #   tip. The glass lies above the mat, so it is really a little smaller.
 #   Its depth, weight and cord are NOT measured (assumed: as deep as wide, 0.5 kg wet, cord up to 4 mm).
-# Run (FreeCAD 26.3; needs vt350's platform/freecad, PLATFORM_FREECAD to point elsewhere): see README.md here.
+# Run (FreeCAD 26.3; needs Print Preflight 0.8.0 or newer, PRINT_PREFLIGHT to point elsewhere): see README.md here.
 #   STAND_FROM=<edited .FCStd>  check an edited file instead of building from this script
 #   STAND_OUT=<dir>             where the output goes (default ~/Documents/terrarium-stand; never into git)
 #   STAND_SET="NAME=1.0,..."    change parameters for one run (to try a size, or to see a check fail)
 import os, sys, math, json, shutil, traceback
-sys.path.insert(0, os.environ.get("PLATFORM_FREECAD", os.path.expanduser("~/Code/vt350/platform/freecad")))
+sys.path.insert(0, os.environ.get("PRINT_PREFLIGHT", os.path.expanduser("~/Code/fc-print-preflight")))
 HERE = os.path.dirname(os.path.abspath(__file__))
 import FreeCAD, Part, MeshPart, Sketcher
-import paramdoc as pd, printchamfer
+from print_preflight.chain import paramdoc as pd, printchamfer
 V, C = FreeCAD.Vector, Sketcher.Constraint
 OUT = os.environ.get("STAND_OUT", os.path.expanduser("~/Documents/terrarium-stand"))
 os.makedirs(OUT, exist_ok=True)
