@@ -1,6 +1,6 @@
 {
-  "up": [0, 1, 0],
-  "why_up": "flat on its front: the hoop and the hook are drawn whole in every layer, so the weight and any knock bend them along the layers",
+  "up": [0, -1, 0],
+  "why_up": "flat on its back: the hoop and the hook are drawn whole in every layer, so the weight and any knock bend them along the layers",
   "top_chamfer": "bed",
   "loads": [
     {"what": "the glass hangs on the hook, which bends open", "stretch": [0, 0, 1]},

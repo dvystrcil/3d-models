@@ -1,7 +1,7 @@
 # Desk stand for a Dormzie VC029 hand vacuum
 
 > **The stand is printed (2026-12-26) and fits the vacuum.** The tools sit a little loose, about 1.5 mm all round.
-> **The hose post is a draft, not printed yet:** print its fit test first.
+> **The hose post is printed too, and works.** Its post is 24 mm, for a hose about 25 mm inside. If yours may differ, print its fit test first.
 
 The vacuum stands nose down in a cup, with sockets for the brush, the wide head and the crevice tool. An add-on post holds the flexible hose.
 
@@ -32,14 +32,16 @@ The vacuum stands nose down in a cup, with sockets for the brush, the wide head 
 
 ## Build and print
 
-Needs FreeCAD 26.3 and a checkout of [vt350](https://github.com/dvystrcil/vt350) at `~/Code/vt350`.
+Needs FreeCAD 26.3 and a checkout of [Print Preflight](https://github.com/dvystrcil/fc-print-preflight) 0.8.0 or newer
+at `~/Code/fc-print-preflight`.
 
 ```sh
 freecadcmd $PWD/vacuum_stand_fc.py
-~/Code/vt350/platform/chain/partchain.sh ~/Documents/dormzie-vacuum-stand/vacuum_stand.FCStd   # chamfers, checks, STL
+export PRINT_PROFILE=~/Code/vt350/cad/data/print-profile.json   # your printer's numbers; `partchain.sh` says how to make the file
+~/Code/fc-print-preflight/partchain.sh ~/Documents/dormzie-vacuum-stand/vacuum_stand.FCStd   # chamfers, checks, STL
 freecadcmd $PWD/hose_post_fc.py                      # after the stand: it is checked on the stand's STEP
 HOSE_PROVE=1 freecadcmd $PWD/hose_post_fc.py         # breaks the post in nine ways; every check must notice
-~/Code/vt350/platform/chain/partchain.sh ~/Documents/dormzie-vacuum-stand/hose_post.FCStd
+~/Code/fc-print-preflight/partchain.sh ~/Documents/dormzie-vacuum-stand/hose_post.FCStd
 xvfb-run -a <FreeCAD> $PWD/vacuum_stand_assembly_fc.py   # the viewer's file; needs FreeCAD's window for the colours
 ```
 

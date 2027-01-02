@@ -37,18 +37,19 @@ room for the box, which reaches 28 mm from the motor's centre. The mating half w
 | File | What |
 |---|---|
 | [`nema14_restraint.FCStd`](nema14_restraint.FCStd) | The part as a FreeCAD history: a `Params` sheet, constrained sketches, pads and pockets |
-| [`nema14_restraint.print.json`](nema14_restraint.print.json) | This file contains parameters read by **Print check** in the [Print Preflight](https://github.com/dvystrcil/vt350/tree/main/platform/freecad-workbench) workbench for FreeCAD, or by its script `printcheck.sh`. It describes the print orientation and how loads are applied, to check that no load pulls the layers apart |
+| [`nema14_restraint.print.json`](nema14_restraint.print.json) | This file contains parameters read by **Print check** in the [Print Preflight](https://github.com/dvystrcil/fc-print-preflight) workbench for FreeCAD, or by its script `printcheck.sh`. It describes the print orientation and how loads are applied, to check that no load pulls the layers apart |
 | [`nema14_restraint_fc.py`](nema14_restraint_fc.py) | Builds the part, and checks that it holds the plug and clears the motor, wires and cable |
 | [`nema14_assembly_fc.py`](nema14_assembly_fc.py) | Makes the file in the gallery: the part on a stand-in motor |
 
 ## Build it
 
-Needs FreeCAD 26.3 with the Fasteners workbench, and a checkout of [vt350](https://github.com/dvystrcil/vt350) at `~/Code/vt350`
-(or set `PLATFORM_FREECAD` to its `platform/freecad`). Output goes to `~/Documents/nema14-wire-restraint` (`RESTRAINT_OUT` changes it).
+Needs FreeCAD 26.3 with the Fasteners workbench, and a checkout of [Print Preflight](https://github.com/dvystrcil/fc-print-preflight) 0.8.0 or newer
+at `~/Code/fc-print-preflight` (or set `PRINT_PREFLIGHT` to it). Output goes to `~/Documents/nema14-wire-restraint` (`RESTRAINT_OUT` changes it).
 
 ```sh
 freecadcmd $PWD/nema14_restraint_fc.py
-~/Code/vt350/platform/chain/partchain.sh ~/Documents/nema14-wire-restraint/nema14_restraint.FCStd   # chamfers, checks, STL
+export PRINT_PROFILE=~/Code/vt350/cad/data/print-profile.json   # your printer's numbers; `partchain.sh` says how to make the file
+~/Code/fc-print-preflight/partchain.sh ~/Documents/nema14-wire-restraint/nema14_restraint.FCStd   # chamfers, checks, STL
 freecad $PWD/nema14_assembly_fc.py
 ```
 

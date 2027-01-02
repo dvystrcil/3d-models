@@ -8,7 +8,7 @@
     {"what": "the socket pushes the ring open", "stretch": [0, 1, 0]}
   ],
   "fits": [
-    {"what": "the hose over the post", "clearance": 1.0, "why": "a close sleeve; 1.5 each side was too loose for the owner. The test print has 23.5, 24 and 24.5"},
+    {"what": "the hose over the post", "clearance": 1.0, "why": "a close sleeve; 1.5 each side was too loose for the owner. Printed at 24, and it works (owner). The test print has 23.5, 24 and 24.5"},
     {"what": "the ring over the stand's socket", "clearance": 0.6, "why": "drops on by hand: 0.3 each side"},
     {"what": "the saddle against the cup", "clearance": 0.4, "why": "only stops the ring turning"}
   ],

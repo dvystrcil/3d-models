@@ -80,8 +80,8 @@ Calculated, not measured: the anvil pulls a loose magnet with about 18 g at the 
 
 ## Build it
 
-Needs FreeCAD 26.3 and a checkout of [vt350](https://github.com/dvystrcil/vt350) at `~/Code/vt350` (or set `PLATFORM_FREECAD` to its
-`platform/freecad`). Output goes to `~/Documents/magnet-press` (`PRESS_OUT` changes it).
+Needs FreeCAD 26.3 and a checkout of [Print Preflight](https://github.com/dvystrcil/fc-print-preflight) 0.8.0 or newer
+at `~/Code/fc-print-preflight` (or set `PRINT_PREFLIGHT` to it). Output goes to `~/Documents/magnet-press` (`PRESS_OUT` changes it).
 
 ```sh
 freecadcmd $PWD/magnet_press_fc.py

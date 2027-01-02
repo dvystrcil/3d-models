@@ -47,7 +47,7 @@ def main():
     cab = [part(n, cb[k], grey, (150, 60, 0)) for k, n in (("cable", "Charging cable, 4 mm"), ("cable_plug", "USB-C plug"))]
     hs = part("Flexible hose", HP.hose(HG), (.13, .13, .14), (0, 0, 200))
     d.recompute()
-    group("Desk stand for a Dormzie VC029: the hose post is a DRAFT, not test-printed yet", [stand, post])
+    group("Desk stand for a Dormzie VC029, with a post for the flexible hose", [stand, post])
     group("Stand-ins, not parts: vacuum, tools, hose and charging cable (simplified)", [group("Vacuum, nose down", vac), group("Tools", tl), group("Charging cable", cab), hs]); d.recompute()
     ps = [stand, post, hs] + vac + tl + cab
     for f, n in ((0, "assembled"), (1, "at the full slider")):
@@ -63,7 +63,7 @@ def main():
         Gui.updateGui()
     check(App.GuiUp, "colours need the GUI")
     d.License = "CC-BY-NC-4.0"; d.LicenseURL = "https://creativecommons.org/licenses/by-nc/4.0/"; d.CreatedBy = "dvystrcil"
-    d.Comment = "The stand is printed and fits the owner's VC029. The hose post is a draft, not test-printed: print its fit test first."
+    d.Comment = "The stand and the hose post are printed and fit the owner's VC029. The post is 24 mm, for a hose about 25 mm inside."
     d.saveAs(DST); x = zipfile.ZipFile(DST).read("Document.xml").decode()
     check("CC-BY-NC-4.0" in x and "ExplodeDirection" in x and "/home/" not in x, "saved file: licence in, explode in, no local paths")
 
